@@ -104,3 +104,11 @@ footer a{color:var(--sub)}
   .history li{grid-template-columns:minmax(0,1fr);gap:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cols.four h3{font-size:16.5px}
+.author{border:1px solid var(--line);padding:20px 22px;margin:48px 0 0;font-size:14.5px}
+.author b{display:block;font-weight:500;margin-bottom:6px}
+.author p{margin:0;color:var(--sub)}
+.posts b{font-size:16px}
+@media(max-width:1000px){.cols.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cols.four{grid-template-columns:minmax(0,1fr)}}
