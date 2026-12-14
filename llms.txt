@@ -20,6 +20,9 @@
 
 ## ページ
 - [トップ](https://shacho-hidariude.com/)
+- [会社売却の流れと期間。相談から引き継ぎまでの9つの段階](https://shacho-hidariude.com/column/kaisha-baikyaku-nagare/)：会社の売却・事業承継が、相談から成約、引き継ぎまでどんな順番で進むのかを、期間の目安と社長の役割つきで説明します。
+- [製造業の会社を譲るとき、買い手が確認する5つのこと](https://shacho-hidariude.com/column/seizogyo-kaisha-baikyaku/)：工場を持つ中小製造業の売却・事業承継で買い手が見る点、工場の土地建物や土壌の扱い、相談前に整理しておく項目をまとめました。
+- [介護事業所を譲るとき、買い手が確認する5つのこと](https://shacho-hidariude.com/column/kaigo-jigyosho-baikyaku/)：訪問介護やデイサービスの事業譲渡・売却で買い手が見る点、株式譲渡と事業譲渡での指定の扱いの違い、相談前に整理しておく項目をまとめました。
 - [建設会社を譲るとき、買い手が最初に確認する5つのこと](https://shacho-hidariude.com/column/kensetsu-kaisha-baikyaku/)：建設会社の売却・事業承継で買い手が見る点、株式譲渡と事業譲渡での建設業許可の扱いの違い、相談前に整理しておく項目を、経営者向けにまとめました。
 - [会社はいくらで売れるのか。中小企業の譲渡価格の決まり方](https://shacho-hidariude.com/column/kaisha-baikyaku-kakaku/)：中小企業の譲渡価格の目安の出し方（純資産＋実態の利益の数年分）を、計算例つきで説明します。決算書の利益との違い、手取りの考え方も。
 - [M&Aのセカンドオピニオンとは。頼むタイミングと確認できること](https://shacho-hidariude.com/column/second-opinion/)：M&Aのセカンドオピニオンで何を確認できるのか、いつ頼むのがよいかを、会社の譲渡を検討する経営者向けにまとめました。
