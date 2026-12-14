@@ -119,7 +119,7 @@
     "@type": "Person",
     "name": "髙田 健史"
   },
-  "description": "M&Aアドバイザリー業務、事業承継に関するコンサルティング、企業価値評価・デューデリジェンス支援、買い手企業の買収顧問業務"
+  "description": "M&Aアドバイザリー業務、事業承継に関するコンサルティング、企業価値評価・デューデリジェンス支援"
 }
 </script>
 <style>
@@ -551,7 +551,7 @@ footer{background:var(--navy-dk);padding:56px 32px 32px;color:rgba(255,255,255,.
 <tr><th>代表者</th><td>髙田 健史（Takada Kenji）</td></tr>
 <tr><th>設立</th><td>2026年2月5日</td></tr>
 <tr><th>メールアドレス</th><td><a href="mailto:k.takada@tkdconsul.com">k.takada@tkdconsul.com</a></td></tr>
-<tr><th>事業内容</th><td>M&Aアドバイザリー業務<br>M&Aセカンドオピニオン<br>事業承継に関するコンサルティング<br>企業価値評価・デューデリジェンス支援<br>買い手企業の買収顧問業務</td></tr>
+<tr><th>事業内容</th><td>M&Aアドバイザリー業務<br>M&Aセカンドオピニオン<br>事業承継に関するコンサルティング<br>企業価値評価・デューデリジェンス支援</td></tr>
 </table></div>
 </div></div></section>
 <section class="section" style="background:var(--off);padding:48px 0"><div class="container reveal" style="text-align:center">
@@ -760,7 +760,7 @@ window.addEventListener('load',()=>{const l=document.getElementById('pageLoader'
     .then(function(r){return r.json()})
     .then(function(data){
       if(!data.items||data.items.length===0){
-        container.innerHTML='<div class="note-empty">まだ記事がありません</div>';
+        var sec=container.closest('section');if(sec)sec.style.display='none';
         return;
       }
       var html='';
@@ -776,7 +776,7 @@ window.addEventListener('load',()=>{const l=document.getElementById('pageLoader'
       container.querySelectorAll('.reveal').forEach(function(el){revealObs.observe(el)});
     })
     .catch(function(){
-      container.innerHTML='<div class="note-empty">記事の読み込みに失敗しました</div>';
+      var sec=container.closest('section');if(sec)sec.style.display='none';
     });
 })();
 // SNS Share

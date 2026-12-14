@@ -572,7 +572,7 @@ footer{background:var(--navy-dk);padding:56px 32px 32px;color:rgba(255,255,255,.
 <div class="tl-item"><div class="tl-year">—</div><div class="tl-line"><div class="tl-dot"></div></div><div class="tl-content"><h4>上智大学理工学部卒業</h4><p>体育会サッカー部　幹部</p></div></div>
 <div class="tl-item"><div class="tl-year">—</div><div class="tl-line"><div class="tl-dot"></div></div><div class="tl-content"><h4>キーエンス入社</h4><p>全国営業実績上位入賞。</p></div></div>
 <div class="tl-item"><div class="tl-year">—</div><div class="tl-line"><div class="tl-dot"></div></div><div class="tl-content"><h4>大手M&A仲介会社 入社（全国担当）</h4><p>歴代新記録を樹立し新人賞を受賞。課長を経て副部長に昇進。複数業種での成約とチームマネジメントを担当。</p></div></div>
-<div class="tl-item"><div class="tl-year">—</div><div class="tl-line"><div class="tl-dot"></div></div><div class="tl-content"><h4>買い手企業の買収顧問及び「社長の左腕」サービスで独立</h4><p>戦略立案からM&A実務、PMI（統合支援）まで一貫して担当。仲介やコンサルの構造的課題を解決する新しいサービスモデルを構築。</p></div></div>
+<div class="tl-item"><div class="tl-year">—</div><div class="tl-line"><div class="tl-dot"></div></div><div class="tl-content"><h4>独立し「社長の左腕」サービスを開始</h4><p>売り手専属の顧問として、売却準備から条件交渉・成約まで一貫して担当。仲介やコンサルの構造的課題を解決する新しいサービスモデルを構築。</p></div></div>
 </div></div></div></div></section>
 <section class="section" style="background:var(--off);padding:48px 0"><div class="container reveal" style="text-align:center">
 <h2 class="section-title" style="font-size:20px">関連ページ</h2>
@@ -780,7 +780,7 @@ window.addEventListener('load',()=>{const l=document.getElementById('pageLoader'
     .then(function(r){return r.json()})
     .then(function(data){
       if(!data.items||data.items.length===0){
-        container.innerHTML='<div class="note-empty">まだ記事がありません</div>';
+        var sec=container.closest('section');if(sec)sec.style.display='none';
         return;
       }
       var html='';
@@ -796,7 +796,7 @@ window.addEventListener('load',()=>{const l=document.getElementById('pageLoader'
       container.querySelectorAll('.reveal').forEach(function(el){revealObs.observe(el)});
     })
     .catch(function(){
-      container.innerHTML='<div class="note-empty">記事の読み込みに失敗しました</div>';
+      var sec=container.closest('section');if(sec)sec.style.display='none';
     });
 })();
 // SNS Share

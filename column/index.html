@@ -415,7 +415,7 @@ window.addEventListener('load',()=>{const l=document.getElementById('pageLoader'
     .then(function(r){return r.json()})
     .then(function(data){
       if(!data.items||data.items.length===0){
-        container.innerHTML='<div class="note-empty">まだ記事がありません</div>';
+        container.innerHTML='<div class="note-empty">コラムは準備中です。公開までしばらくお待ちください。</div>';
         return;
       }
       var html='';
@@ -431,7 +431,7 @@ window.addEventListener('load',()=>{const l=document.getElementById('pageLoader'
       container.querySelectorAll('.reveal').forEach(function(el){revealObs.observe(el)});
     })
     .catch(function(){
-      container.innerHTML='<div class="note-empty">記事の読み込みに失敗しました</div>';
+      container.innerHTML='<div class="note-empty">コラムは準備中です。公開までしばらくお待ちください。</div>';
     });
 })();
 </script>
