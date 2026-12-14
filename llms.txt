@@ -20,6 +20,8 @@
 
 ## ページ
 - [トップ](https://shacho-hidariude.com/)
+- [建設会社を譲るとき、買い手が最初に確認する5つのこと](https://shacho-hidariude.com/column/kensetsu-kaisha-baikyaku/)：建設会社の売却・事業承継で買い手が見る点、株式譲渡と事業譲渡での建設業許可の扱いの違い、相談前に整理しておく項目を、経営者向けにまとめました。
+- [会社はいくらで売れるのか。中小企業の譲渡価格の決まり方](https://shacho-hidariude.com/column/kaisha-baikyaku-kakaku/)：中小企業の譲渡価格の目安の出し方（純資産＋実態の利益の数年分）を、計算例つきで説明します。決算書の利益との違い、手取りの考え方も。
 - [M&Aのセカンドオピニオンとは。頼むタイミングと確認できること](https://shacho-hidariude.com/column/second-opinion/)：M&Aのセカンドオピニオンで何を確認できるのか、いつ頼むのがよいかを、会社の譲渡を検討する経営者向けにまとめました。
 - [会社売却を考え始めたら、最初に整理しておく5つのこと](https://shacho-hidariude.com/column/baikyaku-junbi/)：会社の売却・事業承継を考え始めた段階で、誰かに相談する前に整理しておくと話が早く進む5つの項目を紹介します。
 - [M&Aの支援会社と契約する前に、確認しておきたい項目](https://shacho-hidariude.com/column/keiyaku-kakunin/)：M&A仲介会社やFAと契約する前に、報酬の計算方法や契約期間など、確認しておくと安心な項目をまとめました。
