@@ -1,0 +1,465 @@
+import json, os
+SRC = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.environ.get('SITE_ROOT') or os.path.dirname(SRC)
+BASE = 'https://shacho-hidariude.com'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">'
+
+ORG = {
+    "@type": "ProfessionalService", "@id": BASE + "/#org",
+    "name": "社長の左腕", "legalName": "タカダコンサルティング株式会社",
+    "url": BASE + "/", "image": BASE + "/ogp.jpg",
+    "description": "会社の譲渡・事業承継を検討する中小企業の経営者のための顧問サービス。企業価値の簡易算定、進め方の整理、提案や条件のセカンドオピニオン、交渉・デューデリジェンスの準備を支援します。",
+    "areaServed": {"@type": "Country", "name": "日本"}, "foundingDate": "2026-02-05",
+    "founder": {"@type": "Person", "@id": BASE + "/#rep", "name": "髙田 健史", "jobTitle": "代表取締役",
+                "description": "キーエンスの営業を経て、M&A仲介会社で副部長を務め、100件以上の案件に関与。50億円超の案件やファンドへの譲渡も担当し、1,000人以上の経営者と向き合ってきた。2026年にタカダコンサルティング株式会社を設立。"},
+    "knowsAbout": ["M&A", "事業承継", "会社売却", "企業価値評価", "デューデリジェンス", "M&Aセカンドオピニオン"],
+}
+
+def head(title, desc, path, extra_ld=None, og_type='website'):
+    ld = {"@context": "https://schema.org", "@graph": [ORG, {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": "社長の左腕", "inLanguage": "ja", "publisher": {"@id": BASE + "/#org"}}] + (extra_ld or [])}
+    return f'''<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{BASE}{path}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="社長の左腕">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{BASE}{path}">
+<meta property="og:image" content="{BASE}/ogp.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1e3a5c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231e3a5c'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='19' fill='%23fff' font-family='serif'%3E左%3C/text%3E%3C/svg%3E">
+{FONTS}
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="head"><div class="wrap">
+<a class="logo" href="/">社長の左腕</a>
+<nav class="nav" aria-label="メニュー"><a href="/#service">できること</a><a href="/#price">料金</a><a href="/#about">代表・会社概要</a><a href="/column/">コラム</a><a class="btn" href="/#contact">無料相談</a></nav>
+</div></header>
+<main>
+'''
+
+FOOT = '''</main>
+<a class="sticky-cta" href="/#contact">無料で相談する（30分）</a>
+<footer><div class="wrap">
+<div>社長の左腕<br>運営：タカダコンサルティング株式会社</div>
+<div><a href="/">トップ</a>　<a href="/column/">コラム</a>　<a href="/#contact">お問い合わせ</a>　<a href="/privacy/">個人情報の取り扱い</a><br>&copy; 2026 タカダコンサルティング株式会社</div>
+</div></footer>
+</body>
+</html>
+'''
+
+def write(path, html):
+    p = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    if path.endswith('.html'):
+        import re as _re
+        parts = _re.split(r'(<script.*?</script>)', html, flags=_re.S)
+        html = ''.join(x if x.startswith('<script') else _re.sub(r'&(?!amp;|lt;|gt;|quot;|copy;|#)', '&amp;', x) for x in parts)
+    open(p, 'w', encoding='utf-8').write(html)
+
+FAQ = [
+ ("まだ売ると決めていません。相談してもよいですか。", "はい。売る・続ける・親族や社員に引き継ぐ、のどれが合うかを整理するところからお手伝いします。結果として「今は売らない」という結論になることもあります。"),
+ ("M&A仲介会社やFAにすでに依頼しています。それでも利用できますか。", "利用できます。提示された条件や進め方について、第三者の立場から意見をお伝えします（セカンドオピニオン）。依頼先との契約内容によっては情報の共有に制限があるため、最初に契約書を一緒に確認します。"),
+ ("どのくらいの規模・業種の会社が対象ですか。", "売上1億円〜50億円ほどの中小企業からのご相談が中心です。業種の制限はありません。製造業、建設業、介護・福祉は特に多く関わってきた分野です。"),
+ ("相談すると、売却を勧められたり営業を受けたりしませんか。", "いたしません。無料相談のあと、こちらから繰り返しご連絡することはありません。お話を伺った結果、「いまは動かないほうがよい」とお伝えすることもあります。"),
+ ("料金はいくらですか。", "初回のご相談（30分）は無料です。顧問契約の費用は、会社の規模とご相談の内容によって変わるため、お話を伺ったうえで書面でお見積りします。お見積りを見てから、ご依頼するかどうかを決めていただけます。"),
+ ("顧問料には何が含まれますか。", "企業価値の簡易算定、承継の選択肢の整理、買い手候補の検討、条件交渉とデューデリジェンスの準備、依頼先の選び方の相談までを含みます。税務申告や契約書の作成など、士業の独占業務は含みません。必要な場合は専門家をご紹介します。"),
+ ("相談の方法と対応エリアを教えてください。", "オンライン（Zoom等）・電話・メールで全国対応しています。首都圏は対面でも伺います。初回の30分は無料です。"),
+ ("相談した内容が外に漏れることはありませんか。", "ご相談内容は厳重に管理し、ご本人の同意なく第三者に伝えることはありません。必要に応じて、初回のご相談前に秘密保持契約を結びます。"),
+ ("契約期間の途中でやめることはできますか。", "顧問契約は半年単位です。更新は任意で、自動更新ではありません。期間中の扱いは契約前に書面でご説明します。"),
+]
+faq_html = '\n'.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+faq_ld = {"@type": "FAQPage", "@id": BASE + "/#faq", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+
+POSTS = [
+ ("shinzoku-jugyoin-daisansha", "親族・従業員・第三者。会社を誰に継がせるかを比べる", "親族内承継、従業員承継、第三者への譲渡（M&A）を、資金・手取り・個人保証・準備期間で比較。2028年から始まる事業承継税制の新しい特例措置（令和9年度大綱）も整理します。", "2027-01-01"),
+ ("jigyo-shokei-ma-hojokin", "会社を譲るときに使える補助金と公的支援。申請前の4つの注意", "事業承継・M&A補助金（16次公募）の売り手向けの枠、補助率と上限額、交付決定前の契約は対象外になる点などの注意、無料で使える公的な相談窓口をまとめました。", "2026-12-31"),
+ ("sanpai-kaisha-baikyaku", "産業廃棄物処理の会社を譲るとき、許可と施設で確認すること", "産廃処理会社の売却・事業承継。処理業の許可は事業譲渡では引き継げず、施設の設置許可は知事の許可で承継できます。買い手が確認する5項目と準備を整理します。", "2026-12-30"),
+ ("kaite-sagashikata", "会社の買い手は、どんな相手か。4つの種類と5つの探し方", "会社売却の買い手（同業・異業種・ファンド・個人）の特徴と、仲介会社、金融機関、事業承継・引継ぎ支援センター、マッチングサイトなどの探し方、候補の比べ方を整理します。", "2026-12-29"),
+ ("keibi-kaisha-baikyaku", "警備会社を譲るとき、買い手が確認する5つのこと", "警備会社の売却・事業承継。警備業の認定は事業譲渡では引き継げないため株式譲渡が一般的です。警備員、教育の記録、労務、単価など買い手が見る点を整理します。", "2026-12-28"),
+ ("hyomei-hosho-hosho", "表明保証と補償とは。最終契約で売り手が交渉する4つの点", "M&Aの最終契約の表明保証と補償を、売り手の立場で解説。補償の上限・期間・下限・範囲の決め方、「知る限り」の限定、開示による例外の作り方を整理します。", "2026-12-27"),
+ ("jidosha-seibi-baikyaku", "自動車整備工場を譲るとき、認証と人で確認すること", "自動車整備工場の売却・事業承継。認証は事業譲渡でも引き継げます（道路運送車両法第83条）。指定工場の扱い、整備士・検査員、顧客台帳など買い手が見る点を整理します。", "2026-12-26"),
+ ("baishu-kansa-junbi", "買収監査（デューデリジェンス）で、売り手が聞かれること", "買収監査（DD）で確認される内容を、財務・税務・法務・労務・事業・不動産の分野別に整理。未払い残業代や株式の経緯などつまずきやすい点と、事前にそろえる資料の一覧つき。", "2026-12-25"),
+ ("fudosan-kanri-baikyaku", "不動産管理会社を譲るとき、管理戸数と免許で確認すること", "賃貸管理・不動産会社の売却・事業承継。宅建業の免許と賃貸住宅管理業の登録の扱い、管理契約とオーナーの同意、預り金など、買い手が確認する5項目を整理します。", "2026-12-24"),
+ ("kihon-goi-ikohyomei", "意向表明書と基本合意書の違い。署名の前に確かめる5つのこと", "M&Aの意向表明書と基本合意書の役割、法的拘束力のある条項（独占交渉・秘密保持）、基本合意の前に確かめる点、合意後に価格が下がる理由を、売り手の立場で整理します。", "2026-12-23"),
+ ("clinic-iryohojin-shokei", "クリニック・医療法人を引き継ぐとき、最初に確かめること", "診療所・歯科医院・医療法人の第三者承継。個人開業と医療法人の違い、持分あり・なしでの対価の受け取り方、認定医療法人の期限延長、買い手が確認する5項目を整理します。", "2026-12-22"),
+ ("kaisha-baikyaku-zeikin", "会社を売ったら、手取りはいくら残るか。税金の仕組みと計算例", "会社売却の税金を、株式譲渡（20.315％）・事業譲渡・役員退職金に分けて整理。譲渡価格3億円の手取りの計算例と、2027年分から強化される高額な譲渡益への課税も解説します。", "2026-12-18"),
+ ("keieisha-hosho-kaijo", "会社を売れば、個人保証は外れるのか。解除までの流れと契約の要点", "会社を譲渡しても経営者保証（個人保証）は自動では外れません。解除までの流れ、最終契約に入れておきたい条項、2024年以降の業界ルールを整理します。", "2026-12-18"),
+ ("kabushiki-joto-jigyo-joto", "株式譲渡と事業譲渡の違い。業種別・許認可の引き継ぎ早見表つき", "株式譲渡と事業譲渡の違いを、契約・従業員・許認可・債務・税金で比較。建設、運送、飲食、薬局、介護、障害福祉、派遣の許認可が引き継げるかを一覧にしました。", "2026-12-18"),
+ ("akaji-kaisha-baikyaku", "赤字や債務超過の会社は売れるのか。廃業と譲渡の比べ方", "赤字・債務超過の会社でも譲渡が成り立つ場合と難しい場合の違い、買い手が見る赤字の理由、廃業と譲渡の費用の比べ方を、休廃業の統計とあわせて整理します。", "2026-12-18"),
+ ("jugyoin-torihikisaki-tsutaekata", "会社を譲ることを、社員と取引先にいつ、どう伝えるか", "M&Aを従業員・取引先・金融機関に伝える一般的な時期と順番、最初の説明で答えるべき内容、取引先の契約で確認する条項（チェンジ・オブ・コントロール）をまとめました。", "2026-12-18"),
+ ("chozai-yakkyoku-baikyaku", "調剤薬局を譲るとき、2026年度改定後に確認する5つのこと", "調剤薬局の売却・事業譲渡で買い手が見る点、開設許可と保険薬局の指定の扱い、2026年度改定で新設された門前薬局等立地依存減算と譲渡の関係を整理します。", "2026-12-18"),
+ ("shogai-fukushi-baikyaku", "障害福祉・訪問看護の事業を譲るとき、指定と報酬で確認すること", "放課後等デイサービス、就労継続支援B型、グループホーム、訪問看護の売却・事業譲渡。2026年6月からの新規指定の減額と、事業譲渡で対象外になる手続きを解説します。", "2026-12-18"),
+ ("unso-kaisha-baikyaku", "運送会社を譲るとき、買い手が確認する5つのこと", "運送会社の売却・事業承継で買い手が見る点、株式譲渡と事業譲渡での許可の扱い、トラック新法（許可更新制・適正原価）の施行状況を、2026年12月時点で整理します。", "2026-12-18"),
+ ("it-ses-kaisha-baikyaku", "IT・SES会社を譲るとき、価格を左右する5つのこと", "システム開発・SES会社の売却で買い手が見る点（エンジニアの定着、取引先の集中、契約と実態、派遣許可）と、譲渡の前にできる準備をまとめました。", "2026-12-18"),
+ ("inshokuten-baikyaku", "飲食店を譲るとき、営業許可と賃貸借で確認すること", "飲食店の売却・事業譲渡。2023年12月から営業許可は届出で引き継げるようになりました。その条件と、貸主の承諾、造作、買い手が確認する5項目を整理します。", "2026-12-18"),
+ ("kaisha-baikyaku-nagare", "会社売却の流れと期間。相談から引き継ぎまでの9つの段階", "会社の売却・事業承継が、相談から成約、引き継ぎまでどんな順番で進むのかを、期間の目安と社長の役割つきで説明します。", "2026-12-14"),
+ ("seizogyo-kaisha-baikyaku", "製造業の会社を譲るとき、買い手が確認する5つのこと", "工場を持つ中小製造業の売却・事業承継で買い手が見る点、工場の土地建物や土壌の扱い、相談前に整理しておく項目をまとめました。", "2026-12-14"),
+ ("kaigo-jigyosho-baikyaku", "介護事業所を譲るとき、買い手が確認する5つのこと", "訪問介護やデイサービスの事業譲渡・売却で買い手が見る点、株式譲渡と事業譲渡での指定の扱いの違い、相談前に整理しておく項目をまとめました。", "2026-12-14"),
+ ("kensetsu-kaisha-baikyaku", "建設会社を譲るとき、買い手が最初に確認する5つのこと", "建設会社の売却・事業承継で買い手が見る点、株式譲渡と事業譲渡での建設業許可の扱いの違い、相談前に整理しておく項目を、経営者向けにまとめました。", "2026-12-14"),
+ ("kaisha-baikyaku-kakaku", "会社はいくらで売れるのか。中小企業の譲渡価格の決まり方", "中小企業の譲渡価格の目安の出し方（純資産＋実態の利益の数年分）を、計算例つきで説明します。決算書の利益との違い、手取りの考え方も。", "2026-12-14"),
+ ("second-opinion", "M&Aのセカンドオピニオンとは。頼むタイミングと確認できること", "M&Aのセカンドオピニオンで確認できる5つのこと、頼む効果が大きい3つのタイミング、専任契約や秘密保持との関係を、経営者向けにまとめました。", "2026-12-14"),
+ ("baikyaku-junbi", "会社売却を考え始めたら、最初に整理しておく5つのこと", "会社の売却・事業承継を考え始めたら、相談の前に整理しておきたい5つの項目と、1枚で書き出せるシートを紹介します。", "2026-12-14"),
+ ("keiyaku-kakunin", "M&Aの支援会社と契約する前に、確認しておきたい項目", "M&A仲介会社やFAと契約する前に確認したい、報酬の基準、専任条項、中途解約、テール条項を、国のガイドラインの目安とあわせてまとめました。", "2026-12-14"),
+]
+
+CATS = [('gyoshu', '業種別に読む'), ('kihon', '価格と進め方の基本'), ('irai', '依頼先の選び方・セカンドオピニオン')]
+import datetime as _dt
+TODAY = os.environ.get('BUILD_DATE') or (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime('%Y-%m-%d')
+ALL_POSTS = POSTS
+POSTS = [p for p in ALL_POSTS if p[3] <= TODAY]
+CAT = {'kensetsu-kaisha-baikyaku': 'gyoshu', 'seizogyo-kaisha-baikyaku': 'gyoshu', 'kaigo-jigyosho-baikyaku': 'gyoshu',
+       'kaisha-baikyaku-kakaku': 'kihon', 'kaisha-baikyaku-nagare': 'kihon', 'baikyaku-junbi': 'kihon',
+       'second-opinion': 'irai', 'keiyaku-kakunin': 'irai',
+       'unso-kaisha-baikyaku': 'gyoshu', 'chozai-yakkyoku-baikyaku': 'gyoshu', 'it-ses-kaisha-baikyaku': 'gyoshu', 'inshokuten-baikyaku': 'gyoshu', 'shogai-fukushi-baikyaku': 'gyoshu',
+       'kaisha-baikyaku-zeikin': 'kihon', 'keieisha-hosho-kaijo': 'kihon', 'kabushiki-joto-jigyo-joto': 'kihon', 'akaji-kaisha-baikyaku': 'kihon', 'jugyoin-torihikisaki-tsutaekata': 'kihon',
+       'clinic-iryohojin-shokei': 'gyoshu', 'fudosan-kanri-baikyaku': 'gyoshu', 'jidosha-seibi-baikyaku': 'gyoshu', 'keibi-kaisha-baikyaku': 'gyoshu', 'sanpai-kaisha-baikyaku': 'gyoshu',
+       'kihon-goi-ikohyomei': 'kihon', 'baishu-kansa-junbi': 'kihon', 'hyomei-hosho-hosho': 'kihon', 'kaite-sagashikata': 'kihon', 'jigyo-shokei-ma-hojokin': 'kihon', 'shinzoku-jugyoin-daisansha': 'kihon'}
+
+index = head("社長の左腕｜会社売却・事業承継の相談とM&Aセカンドオピニオン",
+             "会社の譲渡・事業承継を考える社長のための顧問サービス。企業価値の簡易算定、進め方の整理、提案や条件のセカンドオピニオンまで、M&A仲介会社の元副部長が直接担当します。初回30分無料・全国オンライン対応。",
+             "/", [faq_ld]) + f'''
+<div class="hero">
+<div class="hero-text">
+<h1>会社の譲渡と事業承継を、<br>社長の隣で考えます。</h1>
+<p>「社長の左腕」は、会社を譲るかどうか迷っている段階から、条件の交渉、契約の直前まで、社長の側に立って相談に乗る顧問サービスです。M&amp;A仲介会社で副部長を務めた代表が、すべてのご相談を直接担当します。</p>
+<a class="btn" href="#contact">無料で相談する（30分）</a>
+<p class="hero-note">資料の準備は不要です。売ると決めていない段階でも構いません。<br>ご相談の事実も内容も、外に出ることはありません。</p>
+</div>
+<div class="hero-img"><img src="/assets/hero-1600.jpg" srcset="/assets/hero-800.jpg 800w, /assets/hero-1600.jpg 1600w" sizes="(max-width:820px) 100vw, 52vw" width="1600" height="1067" alt="打ち合わせでノートにメモを取る様子" fetchpriority="high"></div>
+</div>
+
+<div class="proof"><div class="wrap">
+<div><b>100<small>件以上</small></b><span>M&amp;A案件への関与</span></div>
+<div><b>1,000<small>人以上</small></b><span>向き合ってきた経営者</span></div>
+<div><b>50<small>億円超</small></b><span>の案件、ファンドへの譲渡も経験</span></div>
+<div><b>1〜50<small>億円</small></b><span>主なご相談先の売上規模</span></div>
+</div></div>
+
+<section id="when"><div class="wrap">
+<h2 class="sec-title">こんなときに、ご相談ください</h2>
+<p class="lead">会社の譲渡は、多くの社長にとって一度きりの経験です。判断の材料が足りないと感じたときに、気軽に聞ける相手としてお使いください。</p>
+<div class="cols">
+<div><h3>売るかどうか、まだ決めていない</h3><p>後継者がいない、体力的にきつくなってきた。けれど売ると決めたわけではない。そういう段階で、選択肢と会社のおおよその価値を整理します。</p></div>
+<div><h3>提案を受けたが、判断がつかない</h3><p>譲渡価格や手数料、相手先について提案を受けたものの、妥当かどうかがわからない。第三者として内容を確認し、意見をお伝えします。</p></div>
+<div><h3>交渉や調査の進め方に不安がある</h3><p>買い手との条件交渉、買収監査（デューデリジェンス）への対応、契約書の確認ポイントなど、次に何が起きるかを先回りして準備します。</p></div>
+</div>
+</div></section>
+
+<section id="insight" class="paper"><div class="wrap">
+<h2 class="sec-title">100件を超える案件から、お伝えできること</h2>
+<p class="lead">教科書には載りにくい、けれど結果を左右することがあります。ご相談では、こうした点をご自身の会社に当てはめてお話しします。</p>
+<div class="notes">
+<div><h3>価格は「決算書の利益」ではなく「実態の利益」で決まります</h3><p>役員報酬、節税のための保険や経費、社長個人に関わる支出。これらを整理し直すと、会社の見え方は大きく変わります。決算書だけを見て「うちは値段がつかない」と思い込んでいる社長は少なくありません。</p></div>
+<div><h3>買い手が最後まで気にするのは、「社長が抜けても回るか」です</h3><p>主要な取引先や技術、許認可、現場のまとめ役が社長ひとりに集まっている会社ほど、条件は厳しくなります。引き継ぎの筋道を先に示せるかどうかで、価格も交渉の流れも変わります。</p></div>
+<div><h3>話が壊れるのは、調査の途中で「初めて出てくる話」があるときです</h3><p>未払いの残業代、帳簿に載っていない約束、許認可や契約の不備。隠すつもりがなくても、あとから出ると信頼を失います。先に洗い出して自分から伝えたほうが、結果として条件を守れます。</p></div>
+<div><h3>相手が1社だけだと、条件が良いのか悪いのか判断できません</h3><p>比べる対象があって初めて、価格や条件の妥当性がわかります。すでに1社と話が進んでいる場合でも、判断の物差しをお渡しできます。</p></div>
+</div>
+</div></section>
+
+<section id="service"><div class="wrap split">
+<div>
+<h2 class="sec-title">できること</h2>
+<ul class="list">
+<li><b>企業価値の簡易算定</b><span>決算書をもとに、譲渡価格のおおよその目安をお伝えします。</span></li>
+<li><b>承継の選択肢の整理</b><span>親族・社員への承継、第三者への譲渡、継続。それぞれの現実的な見通しを比べます。</span></li>
+<li><b>M&amp;Aのセカンドオピニオン</b><span>受けている提案や条件について、第三者の立場から意見をお伝えします。</span></li>
+<li><b>条件交渉・デューデリジェンスの準備</b><span>聞かれること、求められる資料、譲れない条件の決め方を事前に整えます。</span></li>
+<li><b>譲渡の実行支援</b><span>ご希望があれば、相手探しから条件交渉、成約までを引き続きお手伝いします。</span></li>
+<li><b>依頼先の選び方の相談</b><span>M&amp;A仲介会社やFAに依頼する場合の、契約内容の見方や比べ方をご説明します。</span></li>
+</ul>
+</div>
+<img src="/assets/desk-1600.jpg" srcset="/assets/desk-800.jpg 800w, /assets/desk-1600.jpg 1600w" sizes="(max-width:820px) 100vw, 480px" width="1600" height="1067" loading="lazy" alt="机の上のノートとペン、コーヒー">
+</div></section>
+
+<section id="industry" class="paper"><div class="wrap">
+<h2 class="sec-title">業種ごとに、見られるところが違います</h2>
+<p class="lead">代表が特に多く関わってきた3つの業種について、買い手がまず確認する点を挙げます。ほかの業種のご相談もお受けしています。</p>
+<div class="cols">
+<div><h3>製造業</h3><p>特定の取引先への依存度、設備の更新時期、技術を持つ社員の年齢構成。図面や加工のノウハウが「人」にあるのか「仕組み」にあるのかが問われます。</p></div>
+<div><h3>建設業</h3><p>建設業許可と経営事項審査の点数、有資格者の在籍、元請けとの関係。許可の要件を支えている人が社長自身の場合、引き継ぎ方が要になります。</p></div>
+<div><h3>介護・福祉</h3><p>指定の引き継ぎ、人員基準を満たす体制、管理者や有資格者の定着、稼働率。行政への手続きと譲渡の時期を合わせる段取りが欠かせません。</p></div>
+</div>
+<p class="mid-cta"><a class="btn" href="#contact">自社の場合を相談する（無料・30分）</a></p>
+</div></section>
+
+<section id="flow"><div class="wrap">
+<h2 class="sec-title">ご相談の流れ</h2>
+<p class="lead">お問い合わせから2営業日以内に、代表の髙田が直接ご連絡します。</p>
+<ol class="steps">
+<li><b>無料相談（30分）</b><span>オンラインまたは電話で、いまの状況とお困りごとを伺います。資料の準備は要りません。</span></li>
+<li><b>進め方のご提案</b><span>顧問としてお手伝いできる内容と期間、費用を書面でお伝えします。合わなければ、ここで終わりにして構いません。</span></li>
+<li><b>顧問契約・支援開始</b><span>秘密保持契約を結んだうえで、決算書などを拝見し、具体的な整理に入ります。</span></li>
+</ol>
+</div></section>
+
+<section id="price" class="paper"><div class="wrap narrow">
+<h2 class="sec-title">料金</h2>
+<table>
+<tr><th>初回相談</th><td>無料（30分）</td></tr>
+<tr><th>顧問契約</th><td>お問い合わせください<br><span class="small">会社の規模とご相談の内容を伺ったうえで、書面でお見積りします。半年ごとの契約で、自動更新はありません。</span></td></tr>
+<tr><th>譲渡の実行支援</th><td>お問い合わせください<br><span class="small">相手探しから成約までをご依頼いただく場合の費用です。お支払い済みの顧問料は成功報酬から差し引きます。</span></td></tr>
+</table>
+<p class="small" style="margin-top:16px">無料相談の時点で費用はかかりません。お見積りを見てから、ご依頼するかどうかを決めていただけます。</p>
+<p class="mid-cta" style="text-align:left;margin-top:28px"><a class="btn" href="#contact">料金を問い合わせる</a></p>
+</div></section>
+
+<section id="promise"><div class="wrap">
+<h2 class="sec-title">ご相談にあたって、大切にしていること</h2>
+<div class="cols four">
+<div><h3>秘密を守ります</h3><p>ご相談の事実も内容も、同意なく外に出すことはありません。必要に応じて、最初に秘密保持契約を結びます。</p></div>
+<div><h3>譲渡を前提にしません</h3><p>続ける、身内に引き継ぐ、という結論でも構いません。会社とご家族にとって納得できる形を一緒に探します。</p></div>
+<div><h3>代表が最後まで担当します</h3><p>担当が途中で替わることはありません。初回のご相談から契約の直前まで、同じ人間がお応えします。</p></div>
+<div><h3>専門外は専門家につなぎます</h3><p>税務や法務の判断が必要な場面では、税理士・弁護士などの専門家と連携して進めます。</p></div>
+</div>
+</div></section>
+
+<section id="about" class="paper"><div class="wrap narrow">
+<h2 class="sec-title">代表</h2>
+<p class="rep-name">髙田 健史<span class="small">　たかだ けんじ</span></p>
+<p class="small">タカダコンサルティング株式会社 代表取締役</p>
+<p>キーエンスで営業を経験したあと、M&amp;A仲介会社に移り、副部長として製造業・建設業・介護福祉などの譲渡案件に関わってきました。関与した案件は100件を超え、50億円を超える案件や、ファンドへの譲渡も担当しました。これまでに向き合ってきた経営者は1,000人以上になります。</p>
+<p>会社を譲る社長の多くは、M&amp;Aが初めてです。判断に必要なのは特別な知識よりも、「次に何が起きるか」を知っている人が隣にいることだと考え、このサービスを始めました。ご相談には、すべて私が直接お応えします。</p>
+<ul class="history">
+<li><span>キーエンス</span>営業職。全国の営業実績で上位入賞。</li>
+<li><span>M&amp;A仲介会社</span>社内の歴代記録を更新し、新人賞を受賞。課長を経て副部長。チームを率いながら、複数業種の成約を担当。</li>
+<li><span>2026年</span>タカダコンサルティング株式会社を設立。「社長の左腕」を開始。</li>
+</ul>
+<h2 class="sec-title" style="margin-top:72px">会社概要</h2>
+<table>
+<tr><th>会社名</th><td>タカダコンサルティング株式会社</td></tr>
+<tr><th>サービス名</th><td>社長の左腕</td></tr>
+<tr><th>代表者</th><td>髙田 健史</td></tr>
+<tr><th>設立</th><td>2026年2月5日</td></tr>
+<tr><th>事業内容</th><td>M&amp;Aアドバイザリー業務、M&amp;Aセカンドオピニオン、事業承継に関するコンサルティング、企業価値評価・デューデリジェンス支援</td></tr>
+</table>
+</div></section>
+
+<section id="faq"><div class="wrap narrow">
+<h2 class="sec-title">よくあるご質問</h2>
+{faq_html}
+</div></section>
+
+<section id="column-list" class="paper"><div class="wrap narrow">
+<h2 class="sec-title">コラム</h2>
+<p class="lead" style="margin-bottom:24px">業種ごとの論点や、価格・手続きの基本をまとめています。</p>
+<ul class="posts">
+''' + '\n'.join(f'<li><a href="/column/{s}/"><b>{t}</b><span>{d}</span></a></li>' for s, t, d, _ in POSTS[:4]) + '''
+</ul>
+<p class="mid-cta" style="margin-top:32px"><a class="btn ghost" href="/column/">コラムをすべて見る（全''' + str(len(POSTS)) + '''本）</a></p>
+</div></section>
+
+<section id="contact"><div class="wrap narrow">
+<h2 class="sec-title">無料相談・お問い合わせ</h2>
+<p class="lead">下のフォームからご連絡ください。2営業日以内に、代表の髙田からお返事します。ご相談内容を外部に伝えることはありません。</p>
+<ul class="assure"><li>資料の準備は要りません</li><li>無料相談のあと、こちらから営業のご連絡はしません</li><li>ご希望があれば、先に秘密保持契約を結びます</li></ul>
+<form id="contactForm" action="https://formspree.io/f/xzdjaggy" method="POST">
+<input type="hidden" name="_subject" value="【社長の左腕】無料相談のお申し込み">
+<div><label for="f-company">会社名</label><input id="f-company" name="会社名" type="text" required autocomplete="organization"></div>
+<div><label for="f-name">お名前</label><input id="f-name" name="お名前" type="text" required autocomplete="name"></div>
+<div><label for="f-email">メールアドレス</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
+<div><label for="f-tel">電話番号<small>任意</small></label><input id="f-tel" name="電話番号" type="tel" autocomplete="tel"></div>
+<div><label for="f-msg">ご相談内容<small>任意・ひとことで構いません</small></label><textarea id="f-msg" name="ご相談内容"></textarea></div>
+<p class="small" style="margin:0">ご入力いただいた内容は、ご相談への対応のためだけに使います。詳しくは<a href="/privacy/">個人情報の取り扱い</a>をご覧ください。</p>
+<div><button class="btn" type="submit">送信する</button></div>
+<p class="form-msg" id="formMsg" role="status"></p>
+</form>
+</div></section>
+<script>
+{
+const f=document.getElementById('contactForm'),m=document.getElementById('formMsg');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=f.querySelector('button');b.disabled=true;b.textContent='送信中…';
+  try{
+    const r=await fetch(f.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});
+    if(!r.ok)throw 0;
+    f.reset();m.textContent='送信しました。2営業日以内にご連絡します。';
+  }catch(_){m.textContent='送信できませんでした。お手数ですが、時間をおいてもう一度お試しください。';}
+  m.classList.add('show');b.disabled=false;b.textContent='送信する';
+});
+}
+</script>
+''' + FOOT
+write('index.html', index)
+
+CTA = '<div class="cta"><p>ご自身の会社の場合はどうか、30分の無料相談でお話を伺います。</p><a class="btn" href="/#contact">無料で相談する</a></div>'
+
+BODY = {
+"second-opinion": '''
+<p>M&amp;Aのセカンドオピニオンとは、いま進めている会社の譲渡について、依頼先とは別の専門家に意見を聞くことです。医療のセカンドオピニオンと同じで、依頼先を変えるためではなく、納得して判断するために使います。</p>
+<h2>確認できること</h2>
+<ul>
+<li>提示された譲渡価格が、決算内容や業種の相場から見て妥当な範囲か</li>
+<li>報酬（手数料）の計算方法と、最終的に支払う金額の見込み</li>
+<li>候補に挙がっている買い手が、自社に合っているか</li>
+<li>基本合意書や最終契約書の条件で、見落としている点がないか</li>
+<li>今後のスケジュールと、その中で社長が決めるべきこと</li>
+</ul>
+<h2>頼むタイミング</h2>
+<p>早いほど選択肢が残ります。特に次の3つの場面は、あとから条件を変えにくくなる手前なので、意見を聞く価値があります。</p>
+<ol>
+<li><b>支援会社と契約する前。</b>報酬体系や契約期間は、契約後には変えにくい部分です。</li>
+<li><b>基本合意の前。</b>価格と主な条件がここで固まります。独占交渉が始まると、他の候補と比べることが難しくなります。</li>
+<li><b>最終契約の前。</b>表明保証や補償の範囲など、譲渡後の責任に関わる条件を確認します。</li>
+</ol>
+<h2>頼む前に確かめること</h2>
+<p>依頼先との契約に秘密保持の定めがある場合、資料を第三者に見せてよい範囲が決まっています。まず契約書の該当箇所を確認し、必要なら依頼先に一言伝えてから進めるのが安全です。中小企業庁の「中小M&amp;Aガイドライン」にも、セカンドオピニオンについての考え方が書かれているので、あわせて確認しておくと安心です。</p>
+<h2>費用の考え方</h2>
+<p>セカンドオピニオンの費用は、時間単位の相談料から月額の顧問料まで、依頼先によって幅があります。「社長の左腕」では顧問契約の中で対応しており、初回30分のご相談は無料です。費用は内容を伺ったうえでお見積りします。</p>
+''',
+"baikyaku-junbi": '''
+<p>会社の売却や事業承継を考え始めたとき、いきなり誰かに依頼する必要はありません。先に次の5つを整理しておくと、相談したときに話が早く、条件も比べやすくなります。</p>
+<h2>1. なぜ譲るのか、いつまでに</h2>
+<p>後継者がいない、体力の問題、事業をもっと伸ばしてほしい。理由によって、合う相手も進め方も変わります。「3年以内」「できれば来期中」など、おおよその時期も決めておきます。</p>
+<h2>2. 譲ったあと、自分はどうしたいか</h2>
+<p>すぐに引退するのか、数年は社長や顧問として残るのか。買い手の多くは一定期間の引き継ぎを望みます。残れる期間は、価格や条件の交渉材料になります。</p>
+<h2>3. 譲れない条件</h2>
+<p>従業員の雇用、社名、取引先との関係、拠点の維持。すべては通らないので、絶対に守りたいものを2つか3つに絞っておきます。</p>
+<h2>4. 数字と資料の現在地</h2>
+<p>直近3期分の決算書、借入金の残高と個人保証の有無、役員報酬や私的な経費など、実態の利益を計算するための情報を手元に集めます。この段階で完璧である必要はありません。</p>
+<h2>5. 社長個人と会社の線引き</h2>
+<p>社長個人が会社に貸しているお金、会社名義の車や保険、自宅を担保にした借入など、個人と会社が混ざっている部分を書き出します。譲渡の前に整理が必要になることが多い項目です。</p>
+<h2>整理したあとに</h2>
+<p>ここまでまとまれば、会社のおおよその価値と、現実的な選択肢が見えてきます。売ると決めていない段階でも、相談する意味は十分にあります。</p>
+''',
+"keiyaku-kakunin": '''
+<p>会社の譲渡を進めるとき、多くの場合はM&amp;A仲介会社やFA（ファイナンシャル・アドバイザー）と契約を結びます。契約の内容は会社ごとに違うため、署名の前に次の項目を確認しておくと、あとで迷うことが減ります。</p>
+<h2>仲介とFAの違い</h2>
+<p>仲介は、売り手と買い手の間に立って成約をまとめる役割です。FAは、どちらか一方の側について助言します。どちらが良い悪いではなく、役割が違います。自社の規模や希望に合うほうを選びます。</p>
+<h2>報酬の計算方法</h2>
+<ul>
+<li><b>何を基準に計算するか。</b>同じ「レーマン方式」でも、株式の譲渡価額を基準にする場合と、負債を含めた総資産などを基準にする場合があり、金額が大きく変わります。</li>
+<li><b>最低報酬はいくらか。</b>譲渡価格が小さい場合、最低報酬のほうが適用されることがあります。</li>
+<li><b>着手金・月額報酬・中間金の有無。</b>成約しなかった場合に戻るかどうかも確認します。</li>
+</ul>
+<h2>契約の期間と範囲</h2>
+<ul>
+<li><b>専任かどうか。</b>専任契約の場合、他社に並行して相談できる範囲が決まっています。</li>
+<li><b>契約期間と中途解約。</b>期間の長さ、更新の方法、途中でやめるときの手続きを確認します。</li>
+<li><b>契約終了後の扱い（テール条項）。</b>契約が終わったあとでも、紹介を受けた相手と成約した場合に報酬が発生する期間と対象を確認します。</li>
+</ul>
+<h2>担当者と進め方</h2>
+<p>実際に動くのは担当者です。同じ業種や規模の経験があるか、買い手候補をどう探すのか、連絡の頻度はどのくらいかを、契約の前に聞いておきます。</p>
+<h2>参考になる資料</h2>
+<p>中小企業庁の「中小M&amp;Aガイドライン」には、支援会社との契約で確認すべき点が整理されています。契約前に一度目を通しておくと、説明を受けるときの理解が早くなります。</p>
+''',
+}
+
+for _f in ('articles_new.py','articles_dec18a.py','articles_dec18b.py','articles_dec22a.py','articles_dec22b.py'):
+    exec(open(os.path.join(SRC,_f),encoding='utf-8').read())
+
+for slug, title, desc, date in POSTS:
+    ld = [{"@type": "Article", "headline": title, "description": desc, "datePublished": date, "dateModified": UPDATED.get(slug, date), "inLanguage": "ja",
+           "mainEntityOfPage": f"{BASE}/column/{slug}/", "image": BASE + "/ogp.jpg",
+           "author": {"@id": BASE + "/#rep"}, "publisher": {"@id": BASE + "/#org"}},
+          {"@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "トップ", "item": BASE + "/"},
+              {"@type": "ListItem", "position": 2, "name": "コラム", "item": BASE + "/column/"},
+              {"@type": "ListItem", "position": 3, "name": title, "item": f"{BASE}/column/{slug}/"}]}]
+    extra = ''
+    if slug in FAQS:
+        ld.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS[slug]]})
+        extra += ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQS[slug])
+    if slug in SOURCES:
+        extra += '<div class="sources"><b>参考にした公的資料</b><ul>' + ''.join((f'<li><a href="{u}" rel="noopener">{t}</a></li>' if u else f'<li>{t}</li>') for t, u in SOURCES[slug]) + '</ul><p>制度や税率は変わることがあります。実際の手続きの前に、最新の内容をご確認ください。</p></div>'
+    y, m, d = date.split('-')
+    upd = ''
+    if slug in UPDATED:
+        uy, um, ud = UPDATED[slug].split('-'); upd = f'（{uy}年{int(um)}月{int(ud)}日 更新）'
+    html = head(f"{title}｜社長の左腕", desc, f"/column/{slug}/", ld, 'article') + f'''
+<div class="wrap narrow article">
+<p class="crumb"><a href="/">トップ</a> ／ <a href="/column/">コラム</a></p>
+<h1>{title}</h1>
+<p class="date">{y}年{int(m)}月{int(d)}日{upd}　髙田 健史</p>
+{BODY[slug]}{extra}
+<div class="author"><b>この記事を書いた人</b><p>髙田 健史（タカダコンサルティング株式会社 代表取締役）。キーエンスの営業を経て、M&amp;A仲介会社で副部長を務め、製造業・建設業・介護福祉などの譲渡案件に100件以上関わる。2026年に独立し、「社長の左腕」を運営。</p></div>
+{CTA}
+<h2>あわせて読む</h2>
+<ul class="posts">{''.join(f'<li><a href="/column/{s2}/"><b>{t2}</b></a></li>' for s2,t2,_,_ in (sorted([x for x in POSTS if x[0]!=slug], key=lambda x: CAT.get(x[0])!=CAT.get(slug))[:5]))}</ul>
+<p style="margin:40px 0 72px"><a href="/column/">コラム一覧へ</a></p>
+</div>
+''' + FOOT
+    write(f'column/{slug}/index.html', html)
+
+col = head("コラム｜社長の左腕", "会社の売却・事業承継・M&Aの進め方について、経営者向けにまとめたコラムです。", "/column/") + '''
+<div class="wrap narrow article">
+<p class="crumb"><a href="/">トップ</a></p>
+<h1>コラム</h1>
+<p class="date">会社の譲渡・事業承継を考える経営者の方に向けて書いています。</p>
+''' + ''.join(f'<h2 id="{cid}">{cname}</h2><ul class="posts">' + ''.join(f'<li><a href="/column/{s}/"><b>{t}</b><span>{d}</span></a></li>' for s, t, d, _ in POSTS if CAT.get(s) == cid) + '</ul>' for cid, cname in CATS) + f'''
+{CTA}
+<div style="height:72px"></div>
+</div>
+''' + FOOT
+write('column/index.html', col)
+
+
+PRIV = head("個人情報の取り扱い｜社長の左腕", "社長の左腕（運営：タカダコンサルティング株式会社）における個人情報の取り扱いについて。", "/privacy/") + '''
+<div class="wrap narrow article">
+<p class="crumb"><a href="/">トップ</a></p>
+<h1>個人情報の取り扱い</h1>
+<p class="date">タカダコンサルティング株式会社（以下「当社」）は、「社長の左腕」を通じてお預かりする個人情報を、次のとおり取り扱います。</p>
+<h2>取得する情報</h2>
+<p>お問い合わせフォームにご入力いただいた会社名、お名前、メールアドレス、電話番号、ご相談内容。</p>
+<h2>利用目的</h2>
+<ul><li>お問い合わせ・ご相談への回答とご連絡</li><li>ご依頼いただいた業務の遂行</li><li>上記に付随する事務手続き</li></ul>
+<h2>第三者への提供</h2>
+<p>法令に基づく場合を除き、ご本人の同意なく第三者に提供することはありません。</p>
+<h2>業務の委託</h2>
+<p>フォームの送信・受信には、外部のフォームサービス（米国 Formspree, Inc.）を利用しています。入力内容は同社のサーバーを経由して当社に届きます。</p>
+<h2>安全管理</h2>
+<p>お預かりした情報は、漏えい・紛失が起きないよう適切に管理し、利用目的の達成後は速やかに削除します。</p>
+<h2>開示・訂正・削除のご請求</h2>
+<p>ご本人からのご請求には、ご本人であることを確認したうえで速やかに対応します。<a href="/#contact">お問い合わせフォーム</a>からご連絡ください。</p>
+<h2>改定</h2>
+<p>本ページの内容は、必要に応じて見直すことがあります。</p>
+<p class="small" style="margin:40px 0 72px">制定：2026年12月14日　タカダコンサルティング株式会社　代表取締役 髙田 健史</p>
+</div>
+''' + FOOT
+write('privacy/index.html', PRIV)
+
+assert all(sl in CAT and sl in BODY and FAQS.get(sl) and SOURCES.get(sl) for sl, *_ in ALL_POSTS), 'カテゴリ未設定の記事があります'
+for old, to in [('service', '/#service'), ('representative', '/#about'), ('company', '/#about'), ('faq', '/#faq')]:
+    write(f'{old}/index.html', f'<!DOCTYPE html>\n<html lang="ja"><head><meta charset="UTF-8"><title>社長の左腕</title><link rel="canonical" href="{BASE}/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={to}"></head><body><p><a href="{to}">こちらのページに移動しました</a></p></body></html>\n')
+
+write('404.html', head("ページが見つかりません｜社長の左腕", "お探しのページは見つかりませんでした。", "/404.html").replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"') + '<div class="wrap narrow article"><h1>ページが見つかりません</h1><p>お探しのページは移動または削除された可能性があります。</p><p style="margin-bottom:96px"><a class="btn" href="/">トップへ戻る</a></p></div>' + FOOT)
+
+urls = [('/', '1.0'), ('/column/', '0.6'), ('/privacy/', '0.2')] + [(f'/column/{s}/', '0.8') for s, *_ in POSTS]
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc><lastmod>{max(p[3] for p in POSTS)}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
+
+write('robots.txt', 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ' + BASE + '/sitemap.xml\n')
+
+write('llms.txt', f'''# 社長の左腕
+
+> 会社の譲渡（売却）・事業承継を検討する中小企業の経営者のための顧問サービス。運営はタカダコンサルティング株式会社（2026年2月設立）。代表の髙田健史（元キーエンス営業、M&A仲介会社の元副部長、関与案件100件以上、向き合った経営者1,000人以上）が直接担当する。主な相談先は売上1〜50億円の中小企業で、製造業・建設業・介護福祉に特に経験が多い。
+
+## サービス内容
+- 企業価値の簡易算定
+- 承継の選択肢の整理（親族・社員への承継、第三者への譲渡、継続）
+- M&Aのセカンドオピニオン（受けている提案・条件・手数料の確認）
+- 条件交渉・デューデリジェンスの準備
+- M&A仲介会社・FAの選び方、契約内容の見方の相談
+
+## 料金
+- 初回相談：無料（30分）
+- 顧問契約・譲渡の実行支援：個別見積り（問い合わせ）。顧問契約は半年ごとで自動更新なし
+- 譲渡の実行支援（相手探しから成約まで）も依頼でき、支払い済みの顧問料は成功報酬から差し引く
+
+## 対応
+- オンライン・電話・メールで全国対応。首都圏は対面可
+- 問い合わせ：{BASE}/#contact（2営業日以内に返信）
+
+## ページ
+- [トップ]({BASE}/)
+''' + ''.join(f'- [{t}]({BASE}/column/{s}/)：{d}\n' for s, t, d, _ in POSTS))
+print('built')
