@@ -1,0 +1,36 @@
+name: コラムの毎日公開
+on:
+  schedule:
+    - cron: '7 22 * * *'   # 毎日 07:07（日本時間）に開始。下の待ち時間で公開時刻をずらす
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: daily-publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 公開時刻をずらす（0〜180分）
+        if: github.event_name == 'schedule'
+        run: sleep $((RANDOM % 10800))
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 公開日が来た記事を含めてサイトを作り直す
+        run: python _src/build_site.py
+      - name: 変更があれば反映する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "kt4656"
+          git config user.email "kt4656@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "今日公開する記事はありません"
+          else
+            git commit -m "コラムを公開（$(TZ=Asia/Tokyo date +%F)）"
+            git push
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          fi
