@@ -112,6 +112,10 @@ POSTS = [
 ]
 
 CATS = [('gyoshu', '業種別に読む'), ('kihon', '価格と進め方の基本'), ('irai', '依頼先の選び方・セカンドオピニオン')]
+CATNAME = dict(CATS)
+CATSHORT = {'gyoshu': '業種別', 'kihon': '価格と進め方の基本', 'irai': '依頼先の選び方'}
+def cat_nav():
+    return '<nav class="cats" aria-label="カテゴリ">' + ''.join(f'<a href="/column/#{c}">{CATSHORT[c]}<span>{sum(1 for x in POSTS if CAT[x[0]]==c)}本</span></a>' for c, _ in CATS) + '</nav>'
 import datetime as _dt
 TODAY = os.environ.get('BUILD_DATE') or (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime('%Y-%m-%d')
 ALL_POSTS = POSTS
@@ -254,7 +258,9 @@ index = head("社長の左腕｜会社売却・事業承継の相談とM&Aセカ
 <ul class="posts">
 ''' + '\n'.join(f'<li><a href="/column/{s}/"><b>{t}</b><span>{d}</span></a></li>' for s, t, d, _ in POSTS[:4]) + '''
 </ul>
-<p class="mid-cta" style="margin-top:32px"><a class="btn ghost" href="/column/">コラムをすべて見る（全''' + str(len(POSTS)) + '''本）</a></p>
+<p class="cats-lead">カテゴリから探す</p>
+''' + cat_nav() + '''
+<p class="mid-cta" style="margin-top:24px"><a class="btn ghost" href="/column/">コラムをすべて見る（全''' + str(len(POSTS)) + '''本）</a></p>
 </div></section>
 
 <section id="contact"><div class="wrap narrow">
@@ -377,7 +383,7 @@ for slug, title, desc, date in POSTS:
         uy, um, ud = UPDATED[slug].split('-'); upd = f'（{uy}年{int(um)}月{int(ud)}日 更新）'
     html = head(f"{title}｜社長の左腕", desc, f"/column/{slug}/", ld, 'article') + f'''
 <div class="wrap narrow article">
-<p class="crumb"><a href="/">トップ</a> ／ <a href="/column/">コラム</a></p>
+<p class="crumb"><a href="/">トップ</a> ／ <a href="/column/">コラム</a> ／ <a href="/column/#{CAT[slug]}">{CATSHORT[CAT[slug]]}</a></p>
 <h1>{title}</h1>
 <p class="date">{y}年{int(m)}月{int(d)}日{upd}　髙田 健史</p>
 {BODY[slug]}{extra}
@@ -394,7 +400,8 @@ col = head("コラム｜社長の左腕", "会社の売却・事業承継・M&A�
 <div class="wrap narrow article">
 <p class="crumb"><a href="/">トップ</a></p>
 <h1>コラム</h1>
-<p class="date">会社の譲渡・事業承継を考える経営者の方に向けて書いています。</p>
+<p class="date">会社の譲渡・事業承継を考える経営者の方に向けて書いています。カテゴリを選ぶと、その記事の一覧に移動します。</p>
+''' + cat_nav() + '''
 ''' + ''.join(f'<h2 id="{cid}">{cname}</h2><ul class="posts">' + ''.join(f'<li><a href="/column/{s}/"><b>{t}</b><span>{d}</span></a></li>' for s, t, d, _ in POSTS if CAT.get(s) == cid) + '</ul>' for cid, cname in CATS) + f'''
 {CTA}
 <div style="height:72px"></div>
