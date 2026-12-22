@@ -160,14 +160,14 @@
 <h2 class="sec-title">コラム</h2>
 <p class="lead" style="margin-bottom:24px">業種ごとの論点や、価格・手続きの基本をまとめています。</p>
 <ul class="posts">
+<li><a href="/column/fudosan-kanri-baikyaku/"><b>不動産管理会社の価値は、管理戸数の「中身」で決まる。譲渡の前に確かめること</b><span>賃貸管理・不動産会社の売却・事業承継。宅建業の免許と賃貸住宅管理業の登録の扱い、管理契約とオーナーの同意、預り金など、買い手が確認する5項目を整理します。</span></a></li>
 <li><a href="/column/kihon-goi-ikohyomei/"><b>基本合意書に署名すると、何が決まり、何がまだ動くのか。意向表明書との違い</b><span>M&amp;Aの意向表明書と基本合意書の役割、法的拘束力のある条項（独占交渉・秘密保持）、基本合意の前に確かめる点、合意後に価格が下がる理由を、売り手の立場で整理します。</span></a></li>
 <li><a href="/column/kaisha-baikyaku-zeikin/"><b>3億円で会社を売ると、手取りはいくらか。税金の仕組みと計算例</b><span>会社売却の税金を、株式譲渡（20.315％）・事業譲渡・役員退職金に分けて整理。譲渡価格3億円の手取りの計算例と、2027年分から強化される高額な譲渡益への課税も解説します。</span></a></li>
 <li><a href="/column/keieisha-hosho-kaijo/"><b>会社を売っても、個人保証は自動では外れない。解除までの流れと契約の要点</b><span>会社を譲渡しても経営者保証（個人保証）は自動では外れません。解除までの流れ、最終契約に入れておきたい条項、2024年以降の業界ルールを整理します。</span></a></li>
-<li><a href="/column/kabushiki-joto-jigyo-joto/"><b>株式譲渡と事業譲渡、どちらで売るべきか。業種別・許認可の早見表つき</b><span>株式譲渡と事業譲渡の違いを、契約・従業員・許認可・債務・税金で比較。建設、運送、飲食、薬局、介護、障害福祉、派遣の許認可が引き継げるかを一覧にしました。</span></a></li>
 </ul>
 <p class="cats-lead">カテゴリから探す</p>
-<nav class="cats" aria-label="カテゴリ"><a href="/column/#gyoshu">業種別<span>8本</span></a><a href="/column/#kihon">価格と進め方の基本<span>9本</span></a><a href="/column/#irai">依頼先の選び方<span>2本</span></a></nav>
-<p class="mid-cta" style="margin-top:24px"><a class="btn ghost" href="/column/">コラムをすべて見る（全19本）</a></p>
+<nav class="cats" aria-label="カテゴリ"><a href="/column/#gyoshu">業種別<span>9本</span></a><a href="/column/#kihon">価格と進め方の基本<span>9本</span></a><a href="/column/#irai">依頼先の選び方<span>2本</span></a></nav>
+<p class="mid-cta" style="margin-top:24px"><a class="btn ghost" href="/column/">コラムをすべて見る（全20本）</a></p>
 </div></section>
 
 <section id="contact"><div class="wrap narrow">
@@ -176,7 +176,16 @@
 <ul class="assure"><li>資料の準備は要りません</li><li>無料相談のあと、こちらから営業のご連絡はしません</li><li>ご希望があれば、先に秘密保持契約を結びます</li></ul>
 <form id="contactForm" action="https://formspree.io/f/xzdjaggy" method="POST">
 <input type="hidden" name="_subject" value="【社長の左腕】無料相談のお申し込み">
-<div><label for="f-company">会社名</label><input id="f-company" name="会社名" type="text" required autocomplete="organization"></div>
+<input type="hidden" name="直前に見ていた記事" id="f-from" value="">
+<div><label for="f-type">ご相談の内容に近いもの</label><select id="f-type" name="ご相談の種類" required>
+<option value="">選んでください</option>
+<option>会社を譲ることを考えている</option>
+<option>M&amp;Aの提案を受けている、または依頼中</option>
+<option>親族や社員への引き継ぎを考えている</option>
+<option>まだ何も決めていない</option>
+<option value="営業・取材・提携のご連絡">営業・取材・提携のご連絡（ご相談以外）</option>
+</select><p class="small type-note" id="typeNote" hidden>ご相談を優先しているため、営業・取材・提携のご連絡にはお返事できないことがあります。</p></div>
+<div><label for="f-company">会社名<small>任意・あとからでも構いません</small></label><input id="f-company" name="会社名" type="text" autocomplete="organization"></div>
 <div><label for="f-name">お名前</label><input id="f-name" name="お名前" type="text" required autocomplete="name"></div>
 <div><label for="f-email">メールアドレス</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
 <div><label for="f-tel">電話番号<small>任意</small></label><input id="f-tel" name="電話番号" type="tel" autocomplete="tel"></div>
@@ -188,14 +197,17 @@
 </div></section>
 <script>
 {
-const f=document.getElementById('contactForm'),m=document.getElementById('formMsg');
+const f=document.getElementById('contactForm'),m=document.getElementById('formMsg'),t=document.getElementById('f-type'),SALES='営業・取材・提携のご連絡';
+try{const r=new URL(document.referrer);if(r.origin===location.origin&&r.pathname.startsWith('/column/'))document.getElementById('f-from').value=r.pathname;}catch(_){}
+t.addEventListener('change',()=>{document.getElementById('typeNote').hidden=t.value!==SALES;});
 f.addEventListener('submit',async e=>{
   e.preventDefault();
+  f.elements._subject.value=t.value===SALES?'【社長の左腕】営業・取材・提携のご連絡':'【社長の左腕】ご相談：'+t.value;
   const b=f.querySelector('button');b.disabled=true;b.textContent='送信中…';
   try{
     const r=await fetch(f.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});
     if(!r.ok)throw 0;
-    f.reset();m.textContent='送信しました。2営業日以内にご連絡します。';
+    const sales=t.value===SALES;f.reset();document.getElementById('typeNote').hidden=true;m.textContent=sales?'送信しました。':'送信しました。2営業日以内にご連絡します。';
   }catch(_){m.textContent='送信できませんでした。お手数ですが、時間をおいてもう一度お試しください。';}
   m.classList.add('show');b.disabled=false;b.textContent='送信する';
 });

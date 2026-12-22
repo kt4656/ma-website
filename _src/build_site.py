@@ -1,3 +1,4 @@
+import re
 import json, os
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get('SITE_ROOT') or os.path.dirname(SRC)
@@ -103,8 +104,8 @@ POSTS = [
  ("inshokuten-baikyaku", "飲食店の営業許可は、取り直さずに引き継げる。譲渡で本当に詰まるのは貸主の承諾", "飲食店の売却・事業譲渡。2023年12月から営業許可は届出で引き継げるようになりました。その条件と、貸主の承諾、造作、買い手が確認する5項目を整理します。", "2026-12-18"),
  ("kaisha-baikyaku-nagare", "会社売却は何から始まり、いつ終わるのか。9段階の流れと期間", "会社の売却・事業承継が、相談から成約、引き継ぎまでどんな順番で進むのかを、期間の目安と社長の役割つきで説明します。", "2026-12-14"),
  ("seizogyo-kaisha-baikyaku", "製造業の会社を売る前に。買い手が工場で必ず確かめる5つのこと", "工場を持つ中小製造業の売却・事業承継で買い手が見る点、工場の土地建物や土壌の扱い、相談前に整理しておく項目をまとめました。", "2026-12-14"),
- ("kaigo-jigyosho-baikyaku", "介護事業所を譲る前に。指定・人員・報酬で買い手が見る5つのこと", "訪問介護やデイサービスの事業譲渡・売却で買い手が見る点、株式譲渡と事業譲渡での指定の扱いの違い、相談前に整理しておく項目をまとめました。", "2026-12-14"),
- ("kensetsu-kaisha-baikyaku", "建設会社を売る前に知っておきたい、買い手が必ず見る5つの点", "建設会社の売却・事業承継で買い手が見る点、株式譲渡と事業譲渡での建設業許可の扱いの違い、相談前に整理しておく項目を、経営者向けにまとめました。", "2026-12-14"),
+ ("kaigo-jigyosho-baikyaku", "介護事業所を譲る前に。指定・人員・報酬で買い手が見る5つのこと", "デイサービスや訪問介護の事業譲渡・売却。廃止届と新しい指定の締め切りから逆算した日程、株式譲渡との違い、買い手が見る5つの点を、経営者向けにまとめました。", "2026-12-14"),
+ ("kensetsu-kaisha-baikyaku", "建設会社を売る前に知っておきたい、買い手が必ず見る5つの点", "建設会社の売却・事業譲渡。建設業許可を引き継ぐ事前の認可（90日前の申請など）と一部業種だけでは使えない点、買い手が見る5つの点を、経営者向けにまとめました。", "2026-12-14"),
  ("kaisha-baikyaku-kakaku", "うちの会社はいくらで売れるのか。価格が決まる仕組みを数字で解説", "中小企業の譲渡価格の目安の出し方（純資産＋実態の利益の数年分）を、計算例つきで説明します。決算書の利益との違い、手取りの考え方も。", "2026-12-14"),
  ("second-opinion", "その条件で返事をして大丈夫か。M&Aのセカンドオピニオンで確かめられる5つのこと", "M&Aのセカンドオピニオンで確認できる5つのこと、頼む効果が大きい3つのタイミング、専任契約や秘密保持との関係を、経営者向けにまとめました。", "2026-12-14"),
  ("baikyaku-junbi", "会社を売ろうか迷ったら、誰かに相談する前に整理したい5つのこと", "会社の売却・事業承継を考え始めたら、相談の前に整理しておきたい5つの項目と、1枚で書き出せるシートを紹介します。", "2026-12-14"),
@@ -269,7 +270,16 @@ index = head("社長の左腕｜会社売却・事業承継の相談とM&Aセカ
 <ul class="assure"><li>資料の準備は要りません</li><li>無料相談のあと、こちらから営業のご連絡はしません</li><li>ご希望があれば、先に秘密保持契約を結びます</li></ul>
 <form id="contactForm" action="https://formspree.io/f/xzdjaggy" method="POST">
 <input type="hidden" name="_subject" value="【社長の左腕】無料相談のお申し込み">
-<div><label for="f-company">会社名</label><input id="f-company" name="会社名" type="text" required autocomplete="organization"></div>
+<input type="hidden" name="直前に見ていた記事" id="f-from" value="">
+<div><label for="f-type">ご相談の内容に近いもの</label><select id="f-type" name="ご相談の種類" required>
+<option value="">選んでください</option>
+<option>会社を譲ることを考えている</option>
+<option>M&amp;Aの提案を受けている、または依頼中</option>
+<option>親族や社員への引き継ぎを考えている</option>
+<option>まだ何も決めていない</option>
+<option value="営業・取材・提携のご連絡">営業・取材・提携のご連絡（ご相談以外）</option>
+</select><p class="small type-note" id="typeNote" hidden>ご相談を優先しているため、営業・取材・提携のご連絡にはお返事できないことがあります。</p></div>
+<div><label for="f-company">会社名<small>任意・あとからでも構いません</small></label><input id="f-company" name="会社名" type="text" autocomplete="organization"></div>
 <div><label for="f-name">お名前</label><input id="f-name" name="お名前" type="text" required autocomplete="name"></div>
 <div><label for="f-email">メールアドレス</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
 <div><label for="f-tel">電話番号<small>任意</small></label><input id="f-tel" name="電話番号" type="tel" autocomplete="tel"></div>
@@ -281,14 +291,17 @@ index = head("社長の左腕｜会社売却・事業承継の相談とM&Aセカ
 </div></section>
 <script>
 {
-const f=document.getElementById('contactForm'),m=document.getElementById('formMsg');
+const f=document.getElementById('contactForm'),m=document.getElementById('formMsg'),t=document.getElementById('f-type'),SALES='営業・取材・提携のご連絡';
+try{const r=new URL(document.referrer);if(r.origin===location.origin&&r.pathname.startsWith('/column/'))document.getElementById('f-from').value=r.pathname;}catch(_){}
+t.addEventListener('change',()=>{document.getElementById('typeNote').hidden=t.value!==SALES;});
 f.addEventListener('submit',async e=>{
   e.preventDefault();
+  f.elements._subject.value=t.value===SALES?'【社長の左腕】営業・取材・提携のご連絡':'【社長の左腕】ご相談：'+t.value;
   const b=f.querySelector('button');b.disabled=true;b.textContent='送信中…';
   try{
     const r=await fetch(f.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});
     if(!r.ok)throw 0;
-    f.reset();m.textContent='送信しました。2営業日以内にご連絡します。';
+    const sales=t.value===SALES;f.reset();document.getElementById('typeNote').hidden=true;m.textContent=sales?'送信しました。':'送信しました。2営業日以内にご連絡します。';
   }catch(_){m.textContent='送信できませんでした。お手数ですが、時間をおいてもう一度お試しください。';}
   m.classList.add('show');b.disabled=false;b.textContent='送信する';
 });
@@ -363,6 +376,69 @@ BODY = {
 for _f in ('articles_new.py','articles_dec18a.py','articles_dec18b.py','articles_dec22a.py','articles_dec22b.py'):
     exec(open(os.path.join(SRC,_f),encoding='utf-8').read())
 
+# 検索結果に出る題名（<title>）。ページの見出し（h1）と一覧の題名はそのままで、検索される言葉を前に置く
+SEO_TITLE = {
+ 'kaigo-jigyosho-baikyaku': 'デイサービス・訪問介護の事業譲渡と売却。指定の手続きと買い手が見る5つの点',
+ 'kensetsu-kaisha-baikyaku': '建設会社の売却・事業譲渡。建設業許可の引き継ぎと買い手が見る5つの点',
+ 'seizogyo-kaisha-baikyaku': '製造業の会社売却・事業承継。買い手が工場で確かめる5つのこと',
+ 'kaisha-baikyaku-kakaku': '会社売却の価格の決まり方。うちの会社はいくらで売れるのか',
+ 'kaisha-baikyaku-nagare': '会社売却の流れと期間。相談から引き継ぎまでの9段階',
+ 'second-opinion': 'M&amp;Aのセカンドオピニオンで確かめられる5つのこと。頼む時期と契約の注意',
+ 'keiyaku-kakunin': 'M&amp;A仲介会社・FAの選び方。契約の前に確かめる報酬と条項',
+ 'kaisha-baikyaku-zeikin': '会社売却の税金と手取り。3億円で売った場合の計算例',
+ 'keieisha-hosho-kaijo': '会社売却と個人保証（経営者保証）の解除。流れと契約の要点',
+ 'jugyoin-torihikisaki-tsutaekata': '会社売却を社員・取引先に伝える時期と順番',
+ 'chozai-yakkyoku-baikyaku': '調剤薬局の売却・事業譲渡。2026年度改定後に確かめる5つのこと',
+ 'unso-kaisha-baikyaku': '運送会社の売却・事業承継。残業代など買い手が見る5つの点',
+ 'it-ses-kaisha-baikyaku': 'SES・システム開発会社の売却。買い手が見る5つの点',
+ 'inshokuten-baikyaku': '飲食店の事業譲渡・売却。営業許可の引き継ぎと貸主の承諾',
+ 'kihon-goi-ikohyomei': '基本合意書と意向表明書の違い。署名で決まること、まだ動くこと',
+ 'fudosan-kanri-baikyaku': '不動産管理会社の売却・事業承継。管理戸数の中身で決まる価値',
+ 'baishu-kansa-junbi': '買収監査（DD）で売り手が聞かれること。準備する資料の一覧',
+ 'jidosha-seibi-baikyaku': '自動車整備工場の売却・事業承継。認証の引き継ぎと買い手が見る5つの点',
+ 'hyomei-hosho-hosho': 'M&amp;Aの表明保証と補償。売り手が交渉する4つの点',
+ 'kaite-sagashikata': '会社売却の買い手の探し方。4種類の買い手と候補の比べ方',
+ 'sanpai-kaisha-baikyaku': '産廃処理会社の売却・事業承継。許可と施設の扱い',
+ 'jigyo-shokei-ma-hojokin': '事業承継・M&amp;A補助金で売り手が使える枠と4つの注意',
+ 'shinzoku-jugyoin-daisansha': '親族承継・従業員承継・M&amp;Aの比較。子どもが継がない会社の選択肢',
+}
+# 「あわせて読む」に出す記事。未公開のものは自動で飛ばし、足りない分は同じカテゴリの新しい順で補う
+REL = {
+ 'kaigo-jigyosho-baikyaku': ['shogai-fukushi-baikyaku', 'kabushiki-joto-jigyo-joto', 'akaji-kaisha-baikyaku', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku'],
+ 'shogai-fukushi-baikyaku': ['kaigo-jigyosho-baikyaku', 'kabushiki-joto-jigyo-joto', 'chozai-yakkyoku-baikyaku', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku'],
+ 'chozai-yakkyoku-baikyaku': ['kaigo-jigyosho-baikyaku', 'kabushiki-joto-jigyo-joto', 'kaisha-baikyaku-kakaku', 'kaisha-baikyaku-zeikin', 'jugyoin-torihikisaki-tsutaekata'],
+ 'kensetsu-kaisha-baikyaku': ['kabushiki-joto-jigyo-joto', 'keieisha-hosho-kaijo', 'kaisha-baikyaku-kakaku', 'fudosan-kanri-baikyaku', 'baishu-kansa-junbi'],
+ 'seizogyo-kaisha-baikyaku': ['kaisha-baikyaku-kakaku', 'keieisha-hosho-kaijo', 'baishu-kansa-junbi', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-zeikin'],
+ 'unso-kaisha-baikyaku': ['kabushiki-joto-jigyo-joto', 'baishu-kansa-junbi', 'jidosha-seibi-baikyaku', 'kaisha-baikyaku-kakaku', 'keieisha-hosho-kaijo'],
+ 'it-ses-kaisha-baikyaku': ['jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku', 'kabushiki-joto-jigyo-joto', 'baishu-kansa-junbi', 'kaisha-baikyaku-zeikin'],
+ 'inshokuten-baikyaku': ['kabushiki-joto-jigyo-joto', 'akaji-kaisha-baikyaku', 'kaisha-baikyaku-kakaku', 'keieisha-hosho-kaijo', 'kaite-sagashikata'],
+ 'fudosan-kanri-baikyaku': ['kensetsu-kaisha-baikyaku', 'kabushiki-joto-jigyo-joto', 'kaisha-baikyaku-kakaku', 'baishu-kansa-junbi', 'kaisha-baikyaku-zeikin'],
+ 'jidosha-seibi-baikyaku': ['unso-kaisha-baikyaku', 'kabushiki-joto-jigyo-joto', 'kaisha-baikyaku-kakaku', 'seizogyo-kaisha-baikyaku', 'keieisha-hosho-kaijo'],
+ 'keibi-kaisha-baikyaku': ['kabushiki-joto-jigyo-joto', 'baishu-kansa-junbi', 'kaisha-baikyaku-kakaku', 'jugyoin-torihikisaki-tsutaekata', 'unso-kaisha-baikyaku'],
+ 'sanpai-kaisha-baikyaku': ['kabushiki-joto-jigyo-joto', 'kensetsu-kaisha-baikyaku', 'unso-kaisha-baikyaku', 'baishu-kansa-junbi', 'kaisha-baikyaku-kakaku'],
+ 'kaisha-baikyaku-kakaku': ['kaisha-baikyaku-zeikin', 'kaisha-baikyaku-nagare', 'akaji-kaisha-baikyaku', 'baishu-kansa-junbi', 'second-opinion'],
+ 'kaisha-baikyaku-zeikin': ['kaisha-baikyaku-kakaku', 'kabushiki-joto-jigyo-joto', 'keieisha-hosho-kaijo', 'kaisha-baikyaku-nagare', 'jigyo-shokei-ma-hojokin'],
+ 'kaisha-baikyaku-nagare': ['baikyaku-junbi', 'kaisha-baikyaku-kakaku', 'kihon-goi-ikohyomei', 'keiyaku-kakunin', 'kaite-sagashikata'],
+ 'baikyaku-junbi': ['kaisha-baikyaku-nagare', 'kaisha-baikyaku-kakaku', 'shinzoku-jugyoin-daisansha', 'keiyaku-kakunin', 'kaisha-baikyaku-zeikin'],
+ 'keieisha-hosho-kaijo': ['hyomei-hosho-hosho', 'kaisha-baikyaku-zeikin', 'akaji-kaisha-baikyaku', 'kaisha-baikyaku-nagare', 'second-opinion'],
+ 'kabushiki-joto-jigyo-joto': ['kaisha-baikyaku-zeikin', 'kensetsu-kaisha-baikyaku', 'kaigo-jigyosho-baikyaku', 'inshokuten-baikyaku', 'kaisha-baikyaku-nagare'],
+ 'akaji-kaisha-baikyaku': ['kaisha-baikyaku-kakaku', 'keieisha-hosho-kaijo', 'shinzoku-jugyoin-daisansha', 'kaigo-jigyosho-baikyaku', 'baikyaku-junbi'],
+ 'jugyoin-torihikisaki-tsutaekata': ['kaisha-baikyaku-nagare', 'kihon-goi-ikohyomei', 'baishu-kansa-junbi', 'keieisha-hosho-kaijo', 'baikyaku-junbi'],
+ 'kihon-goi-ikohyomei': ['baishu-kansa-junbi', 'hyomei-hosho-hosho', 'second-opinion', 'kaisha-baikyaku-nagare', 'kaisha-baikyaku-kakaku'],
+ 'baishu-kansa-junbi': ['kihon-goi-ikohyomei', 'hyomei-hosho-hosho', 'kaisha-baikyaku-kakaku', 'baikyaku-junbi', 'second-opinion'],
+ 'hyomei-hosho-hosho': ['baishu-kansa-junbi', 'kihon-goi-ikohyomei', 'keieisha-hosho-kaijo', 'second-opinion', 'kaisha-baikyaku-nagare'],
+ 'kaite-sagashikata': ['keiyaku-kakunin', 'kaisha-baikyaku-nagare', 'second-opinion', 'kihon-goi-ikohyomei', 'kaisha-baikyaku-kakaku'],
+ 'jigyo-shokei-ma-hojokin': ['keiyaku-kakunin', 'kaisha-baikyaku-nagare', 'kaisha-baikyaku-zeikin', 'shinzoku-jugyoin-daisansha', 'baikyaku-junbi'],
+ 'shinzoku-jugyoin-daisansha': ['baikyaku-junbi', 'kaisha-baikyaku-nagare', 'keieisha-hosho-kaijo', 'kaisha-baikyaku-kakaku', 'jigyo-shokei-ma-hojokin'],
+ 'second-opinion': ['keiyaku-kakunin', 'kihon-goi-ikohyomei', 'kaisha-baikyaku-kakaku', 'hyomei-hosho-hosho', 'kaisha-baikyaku-nagare'],
+ 'keiyaku-kakunin': ['second-opinion', 'kaisha-baikyaku-nagare', 'kaite-sagashikata', 'kaisha-baikyaku-kakaku', 'jigyo-shokei-ma-hojokin'],
+}
+def related(slug):
+    live = {p[0]: p[1] for p in POSTS}
+    want = [x for x in REL.get(slug, []) if x in live]
+    want += [p[0] for p in sorted(POSTS, key=lambda x: CAT.get(x[0]) != CAT.get(slug)) if p[0] not in want and p[0] != slug]
+    return [(x, live[x]) for x in want[:5]]
+
 for slug, title, desc, date in POSTS:
     ld = [{"@type": "Article", "headline": title, "description": desc, "datePublished": date, "dateModified": UPDATED.get(slug, date), "inLanguage": "ja",
            "mainEntityOfPage": f"{BASE}/column/{slug}/", "image": BASE + "/ogp.jpg",
@@ -381,7 +457,9 @@ for slug, title, desc, date in POSTS:
     upd = ''
     if slug in UPDATED:
         uy, um, ud = UPDATED[slug].split('-'); upd = f'（{uy}年{int(um)}月{int(ud)}日 更新）'
-    html = head(f"{title}｜社長の左腕", desc, f"/column/{slug}/", ld, 'article') + f'''
+    hd = head(f"{title}｜社長の左腕", desc, f"/column/{slug}/", ld, 'article')
+    if slug in SEO_TITLE: hd = re.sub(r'<title>.*?</title>', lambda _m: f'<title>{SEO_TITLE[slug]}｜社長の左腕</title>', hd, count=1)
+    html = hd + f'''
 <div class="wrap narrow article">
 <p class="crumb"><a href="/">トップ</a> ／ <a href="/column/">コラム</a> ／ <a href="/column/#{CAT[slug]}">{CATSHORT[CAT[slug]]}</a></p>
 <h1>{title}</h1>
@@ -390,7 +468,7 @@ for slug, title, desc, date in POSTS:
 <div class="author"><b>この記事を書いた人</b><p>髙田 健史（タカダコンサルティング株式会社 代表取締役）。キーエンスの営業を経て、M&amp;A仲介会社で副部長を務め、製造業・建設業・介護福祉などの譲渡案件に100件以上関わる。2026年に独立し、「社長の左腕」を運営。</p></div>
 {CTA}
 <h2>あわせて読む</h2>
-<ul class="posts">{''.join(f'<li><a href="/column/{s2}/"><b>{t2}</b></a></li>' for s2,t2,_,_ in (sorted([x for x in POSTS if x[0]!=slug], key=lambda x: CAT.get(x[0])!=CAT.get(slug))[:5]))}</ul>
+<ul class="posts">{''.join(f'<li><a href="/column/{s2}/"><b>{t2}</b></a></li>' for s2,t2 in related(slug))}</ul>
 <p style="margin:40px 0 72px"><a href="/column/">コラム一覧へ</a></p>
 </div>
 ''' + FOOT
@@ -416,7 +494,7 @@ PRIV = head("個人情報の取り扱い｜社長の左腕", "社長の左腕（
 <h1>個人情報の取り扱い</h1>
 <p class="date">タカダコンサルティング株式会社（以下「当社」）は、「社長の左腕」を通じてお預かりする個人情報を、次のとおり取り扱います。</p>
 <h2>取得する情報</h2>
-<p>お問い合わせフォームにご入力いただいた会社名、お名前、メールアドレス、電話番号、ご相談内容。</p>
+<p>お問い合わせフォームにご入力いただいたご相談の種類、会社名、お名前、メールアドレス、電話番号、ご相談内容。あわせて、フォームを開く直前にご覧になっていた当サイトの記事のアドレスを記録します。どの記事がお役に立ったかを知り、内容を見直すために使います。</p>
 <h2>利用目的</h2>
 <ul><li>お問い合わせ・ご相談への回答とご連絡</li><li>ご依頼いただいた業務の遂行</li><li>上記に付随する事務手続き</li></ul>
 <h2>第三者への提供</h2>
@@ -429,7 +507,7 @@ PRIV = head("個人情報の取り扱い｜社長の左腕", "社長の左腕（
 <p>ご本人からのご請求には、ご本人であることを確認したうえで速やかに対応します。<a href="/#contact">お問い合わせフォーム</a>からご連絡ください。</p>
 <h2>改定</h2>
 <p>本ページの内容は、必要に応じて見直すことがあります。</p>
-<p class="small" style="margin:40px 0 72px">制定：2026年12月14日　タカダコンサルティング株式会社　代表取締役 髙田 健史</p>
+<p class="small" style="margin:40px 0 72px">制定：2026年12月14日　改定：2026年12月23日　タカダコンサルティング株式会社　代表取締役 髙田 健史</p>
 </div>
 ''' + FOOT
 write('privacy/index.html', PRIV)
@@ -440,8 +518,9 @@ for old, to in [('service', '/#service'), ('representative', '/#about'), ('compa
 
 write('404.html', head("ページが見つかりません｜社長の左腕", "お探しのページは見つかりませんでした。", "/404.html").replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"') + '<div class="wrap narrow article"><h1>ページが見つかりません</h1><p>お探しのページは移動または削除された可能性があります。</p><p style="margin-bottom:96px"><a class="btn" href="/">トップへ戻る</a></p></div>' + FOOT)
 
-urls = [('/', '1.0'), ('/column/', '0.6'), ('/privacy/', '0.2')] + [(f'/column/{s}/', '0.8') for s, *_ in POSTS]
-write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc><lastmod>{max(p[3] for p in POSTS)}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
+_last = max([p[3] for p in POSTS] + list(UPDATED.values()))
+urls = [('/', '1.0', max(_last, '2026-12-23')), ('/column/', '0.6', _last), ('/privacy/', '0.2', '2026-12-23')] + [(f'/column/{s}/', '0.8', UPDATED.get(s, d)) for s, _t, _d, d in POSTS]
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc><lastmod>{lm}</lastmod><priority>{p}</priority></url>\n' for u, p, lm in urls) + '</urlset>\n')
 
 write('robots.txt', 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ' + BASE + '/sitemap.xml\n')
 
