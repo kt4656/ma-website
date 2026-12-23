@@ -433,6 +433,44 @@ REL = {
  'second-opinion': ['keiyaku-kakunin', 'kihon-goi-ikohyomei', 'kaisha-baikyaku-kakaku', 'hyomei-hosho-hosho', 'kaisha-baikyaku-nagare'],
  'keiyaku-kakunin': ['second-opinion', 'kaisha-baikyaku-nagare', 'kaite-sagashikata', 'kaisha-baikyaku-kakaku', 'jigyo-shokei-ma-hojokin'],
 }
+# 本文中の言葉から、くわしい記事へのリンクを自動で付ける（1記事5本まで、同じ行き先は1回、公開済みの記事だけ）
+INLINE = [
+ ('keieisha-hosho-kaijo', ['個人保証', '経営者保証']),
+ ('baishu-kansa-junbi', ['買収監査', 'デューデリジェンス']),
+ ('hyomei-hosho-hosho', ['表明保証']),
+ ('kihon-goi-ikohyomei', ['基本合意書', '意向表明書', '基本合意']),
+ ('kaisha-baikyaku-zeikin', ['手取り', '譲渡所得']),
+ ('kabushiki-joto-jigyo-joto', ['株式譲渡と事業譲渡', '事業譲渡', '株式譲渡']),
+ ('jugyoin-torihikisaki-tsutaekata', ['従業員に伝える', '社員に伝える', '職員や利用者', '従業員や取引先', '取引先に伝える', '伝える時期']),
+ ('kaisha-baikyaku-kakaku', ['譲渡価格', '企業価値', '価格の目安']),
+ ('jigyo-shokei-ma-hojokin', ['補助金']),
+ ('akaji-kaisha-baikyaku', ['債務超過', '赤字の会社', '赤字でも']),
+ ('keiyaku-kakunin', ['専任条項', '仲介会社やFA', 'M&amp;A仲介会社', '仲介会社']),
+ ('second-opinion', ['セカンドオピニオン']),
+ ('kaite-sagashikata', ['買い手候補', '相手探し', '買い手を探']),
+ ('shinzoku-jugyoin-daisansha', ['親族内承継', '従業員承継', '親族や社員', '後継者がいない', '後継者を探']),
+ ('kaisha-baikyaku-nagare', ['半年から1年', '成約まで', '全体の流れ']),
+]
+def add_links(slug, body, limit=5):
+    live = {p[0] for p in POSTS}
+    done = set(re.findall(r'href="/column/([a-z0-9-]+)/"', body)); used = 0
+    blocks = re.split(r'(<p>.*?</p>|<li>.*?</li>)', body, flags=re.S)
+    # 冒頭の要点まとめと、図の出典にはリンクを付けない
+    pt = body.find('</nav>'); pos = 0; busy = set()
+    for i, b in enumerate(blocks):
+        if pos < pt or '出典：' in b: busy.add(i)
+        pos += len(b)
+    for target, words in INLINE:
+        if used >= limit: break
+        if target == slug or target in done or target not in live: continue
+        hit = False
+        for w in words:
+            for i, b in enumerate(blocks):
+                if i in busy or not b.startswith(('<p>', '<li>')) or '<a ' in b or w not in re.sub(r'<b>.*?</b>', '', b): continue
+                j = next(m.start() for m in re.finditer(re.escape(w), b) if b[:m.start()].count('<b>') == b[:m.start()].count('</b>')); blocks[i] = b[:j] + f'<a href="/column/{target}/">{w}</a>' + b[j+len(w):]; busy.add(i); used += 1; hit = True; break
+            if hit: break
+    return ''.join(blocks)
+
 def related(slug):
     live = {p[0]: p[1] for p in POSTS}
     want = [x for x in REL.get(slug, []) if x in live]
@@ -464,7 +502,7 @@ for slug, title, desc, date in POSTS:
 <p class="crumb"><a href="/">トップ</a> ／ <a href="/column/">コラム</a> ／ <a href="/column/#{CAT[slug]}">{CATSHORT[CAT[slug]]}</a></p>
 <h1>{title}</h1>
 <p class="date">{y}年{int(m)}月{int(d)}日{upd}　髙田 健史</p>
-{BODY[slug]}{extra}
+{add_links(slug, BODY[slug])}{extra}
 <div class="author"><b>この記事を書いた人</b><p>髙田 健史（タカダコンサルティング株式会社 代表取締役）。キーエンスの営業を経て、M&amp;A仲介会社で副部長を務め、製造業・建設業・介護福祉などの譲渡案件に100件以上関わる。2026年に独立し、「社長の左腕」を運営。</p></div>
 {CTA}
 <h2>あわせて読む</h2>
