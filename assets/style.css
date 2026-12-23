@@ -66,9 +66,10 @@ details p{margin:12px 0 0;color:var(--sub);font-size:15px}
 form{display:grid;gap:18px}
 label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
 label small{font-weight:400;color:var(--sub);margin-left:6px}
-input,textarea{width:100%;padding:12px 14px;border:1px solid #c9cfd4;border-radius:3px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
-input:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:1px;border-color:var(--navy)}
+input,textarea,select{width:100%;padding:12px 14px;border:1px solid #c9cfd4;border-radius:3px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--navy);outline-offset:1px;border-color:var(--navy)}
 textarea{min-height:130px;resize:vertical}
+.type-note{margin:8px 0 0}
 .form-msg{font-size:15px;padding:14px 16px;border:1px solid var(--line);background:#fff;display:none}
 .form-msg.show{display:block}
 /* article */
