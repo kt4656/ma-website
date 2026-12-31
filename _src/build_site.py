@@ -82,6 +82,10 @@ faq_html = '\n'.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for 
 faq_ld = {"@type": "FAQPage", "@id": BASE + "/#faq", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
 
 POSTS = [
+ ("esthe-baikyaku", "エステサロンの譲渡は、「まだ施術していない分」がいくらあるかで決まる", "エステ・脱毛サロンの売却・事業譲渡。前受金の計算方法、お客様との契約の引き継ぎ、特定商取引法の書面、施術に必要な資格など、買い手が見る5つの点を整理します。", "2027-01-25"),
+ ("petshop-baikyaku", "ペットショップの登録は、譲れない。お店を休まずに引き継ぐための順番", "ペットショップ・トリミング・ペットホテルの売却。第一種動物取扱業の登録は引き継げないため、譲り方と日程が重要です。頭数の基準や責任者など、買い手が見る点を整理します。", "2027-01-22"),
+ ("lpgas-baikyaku", "LPガスの登録を引き継げるのは、「全部」を譲るときだけ。販売店の社長が先に整理すること", "LPガス販売店の売却・事業譲渡。液化石油ガス法の承継の条件、2025年4月からの三部料金制の影響、設備の貸与や保安の記録など、買い手が見る5つの点を整理します。", "2027-01-20"),
+ ("cleaning-baikyaku", "クリーニング店を譲るなら、廃止届を先に出さない。引き継ぎの順番と5つの確認点", "クリーニング店の売却・事業譲渡。2023年12月から届出で営業を引き継げます。廃止届を先に出したときの注意、溶剤と用途地域、土壌など、買い手が見る点を整理します。", "2027-01-18"),
  ("biyoshitsu-baikyaku", "美容室は、届出で引き継げるようになった。譲渡を左右するスタッフ・回数券・貸主の話", "美容室の事業譲渡・売却。2023年12月から美容所は届出で引き継げます。手続きの変更点、回数券やコースの残り、業務委託、貸主の承諾、管理美容師など、買い手が見る5つの点を整理します。", "2027-01-15"),
  ("kaitai-kaisha-tegami", "「御社に関心のある会社があります」と手紙が届いたら。返事の前に決めておくこと", "M&Aの手紙や電話が届いたときの考え方。差出人の種類、返事の前に決めておく3つのこと、最初の面談で聞くこと、資料を渡す順番、断り方の文例をまとめました。", "2027-01-13"),
  ("shinzoku-jugyoin-daisansha", "子どもが継がないなら、売るしかないのか。親族・従業員・第三者への承継を比べる", "親族内承継、従業員承継、第三者への譲渡（M&A）を、資金・手取り・個人保証・準備期間で比較。2028年から始まる事業承継税制の新しい特例措置（令和9年度大綱）も整理します。", "2027-01-11"),
@@ -123,7 +127,7 @@ import datetime as _dt
 TODAY = os.environ.get('BUILD_DATE') or (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime('%Y-%m-%d')
 ALL_POSTS = POSTS
 POSTS = [p for p in ALL_POSTS if p[3] <= TODAY]
-CAT = {'biyoshitsu-baikyaku': 'gyoshu', 'kaitai-kaisha-tegami': 'kihon', 'kensetsu-kaisha-baikyaku': 'gyoshu', 'seizogyo-kaisha-baikyaku': 'gyoshu', 'kaigo-jigyosho-baikyaku': 'gyoshu',
+CAT = {'esthe-baikyaku': 'gyoshu', 'petshop-baikyaku': 'gyoshu', 'lpgas-baikyaku': 'gyoshu', 'cleaning-baikyaku': 'gyoshu', 'biyoshitsu-baikyaku': 'gyoshu', 'kaitai-kaisha-tegami': 'kihon', 'kensetsu-kaisha-baikyaku': 'gyoshu', 'seizogyo-kaisha-baikyaku': 'gyoshu', 'kaigo-jigyosho-baikyaku': 'gyoshu',
        'kaisha-baikyaku-kakaku': 'kihon', 'kaisha-baikyaku-nagare': 'kihon', 'baikyaku-junbi': 'kihon',
        'second-opinion': 'irai', 'keiyaku-kakunin': 'irai',
        'unso-kaisha-baikyaku': 'gyoshu', 'chozai-yakkyoku-baikyaku': 'gyoshu', 'it-ses-kaisha-baikyaku': 'gyoshu', 'inshokuten-baikyaku': 'gyoshu', 'shogai-fukushi-baikyaku': 'gyoshu',
@@ -375,11 +379,15 @@ BODY = {
 ''',
 }
 
-for _f in ('articles_new.py','articles_dec18a.py','articles_dec18b.py','articles_dec22a.py','articles_dec22b.py','articles_dec31.py'):
+for _f in ('articles_new.py','articles_dec18a.py','articles_dec18b.py','articles_dec22a.py','articles_dec22b.py','articles_dec31.py','articles_jan2.py'):
     exec(open(os.path.join(SRC,_f),encoding='utf-8').read())
 
 # 検索結果に出る題名（<title>）。ページの見出し（h1）と一覧の題名はそのままで、検索される言葉を前に置く
 SEO_TITLE = {
+ 'esthe-baikyaku': 'エステ・脱毛サロンの売却・事業譲渡。前受金の計算とお客様の契約の引き継ぎ',
+ 'petshop-baikyaku': 'ペットショップ・トリミングサロンの売却。動物取扱業の登録と買い手が見る5つの点',
+ 'lpgas-baikyaku': 'LPガス販売店の売却・事業譲渡。登録の承継と三部料金制の確認点',
+ 'cleaning-baikyaku': 'クリーニング店の売却・事業譲渡。承継の届出と買い手が見る5つの点',
  'biyoshitsu-baikyaku': '美容室の事業譲渡・売却。保健所の承継の届出と買い手が見る5つの点',
  'kaitai-kaisha-tegami': 'M&amp;Aの手紙・電話が届いたら。返事の前に決めておくことと断り方',
  'kaigo-jigyosho-baikyaku': 'デイサービス・訪問介護の事業譲渡と売却。指定の手続きと買い手が見る5つの点',
@@ -408,6 +416,10 @@ SEO_TITLE = {
 }
 # 「あわせて読む」に出す記事。未公開のものは自動で飛ばし、足りない分は同じカテゴリの新しい順で補う
 REL = {
+ 'esthe-baikyaku': ['biyoshitsu-baikyaku', 'kabushiki-joto-jigyo-joto', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku', 'baishu-kansa-junbi'],
+ 'petshop-baikyaku': ['biyoshitsu-baikyaku', 'kabushiki-joto-jigyo-joto', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku', 'baikyaku-junbi'],
+ 'lpgas-baikyaku': ['kabushiki-joto-jigyo-joto', 'unso-kaisha-baikyaku', 'baishu-kansa-junbi', 'kaisha-baikyaku-kakaku', 'keieisha-hosho-kaijo'],
+ 'cleaning-baikyaku': ['biyoshitsu-baikyaku', 'seizogyo-kaisha-baikyaku', 'kabushiki-joto-jigyo-joto', 'baishu-kansa-junbi', 'kaisha-baikyaku-kakaku'],
  'biyoshitsu-baikyaku': ['inshokuten-baikyaku', 'kabushiki-joto-jigyo-joto', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku', 'akaji-kaisha-baikyaku'],
  'kaitai-kaisha-tegami': ['baikyaku-junbi', 'kaisha-baikyaku-nagare', 'kaite-sagashikata', 'keiyaku-kakunin', 'kaisha-baikyaku-kakaku'],
  'kaigo-jigyosho-baikyaku': ['shogai-fukushi-baikyaku', 'kabushiki-joto-jigyo-joto', 'akaji-kaisha-baikyaku', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku'],
