@@ -82,6 +82,8 @@ faq_html = '\n'.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for 
 faq_ld = {"@type": "FAQPage", "@id": BASE + "/#faq", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
 
 POSTS = [
+ ("biyoshitsu-baikyaku", "美容室は、届出で引き継げるようになった。譲渡を左右するスタッフ・回数券・貸主の話", "美容室の事業譲渡・売却。2023年12月から美容所は届出で引き継げます。手続きの変更点、回数券やコースの残り、業務委託、貸主の承諾、管理美容師など、買い手が見る5つの点を整理します。", "2027-01-15"),
+ ("kaitai-kaisha-tegami", "「御社に関心のある会社があります」と手紙が届いたら。返事の前に決めておくこと", "M&Aの手紙や電話が届いたときの考え方。差出人の種類、返事の前に決めておく3つのこと、最初の面談で聞くこと、資料を渡す順番、断り方の文例をまとめました。", "2027-01-13"),
  ("shinzoku-jugyoin-daisansha", "子どもが継がないなら、売るしかないのか。親族・従業員・第三者への承継を比べる", "親族内承継、従業員承継、第三者への譲渡（M&A）を、資金・手取り・個人保証・準備期間で比較。2028年から始まる事業承継税制の新しい特例措置（令和9年度大綱）も整理します。", "2027-01-11"),
  ("jigyo-shokei-ma-hojokin", "M&Aの補助金は、契約のあとでは間に合わない。売り手が使える枠と4つの注意", "事業承継・M&A補助金（16次公募）の売り手向けの枠、補助率と上限額、交付決定前の契約は対象外になる点などの注意、無料で使える公的な相談窓口をまとめました。", "2027-01-08"),
  ("sanpai-kaisha-baikyaku", "産廃の許可は、事業譲渡では引き継げない。会社を譲る前に知っておきたい許可と施設の扱い", "産廃処理会社の売却・事業承継。処理業の許可は事業譲渡では引き継げず、施設の設置許可は知事の許可で承継できます。買い手が確認する5項目と準備を整理します。", "2027-01-06"),
@@ -121,7 +123,7 @@ import datetime as _dt
 TODAY = os.environ.get('BUILD_DATE') or (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime('%Y-%m-%d')
 ALL_POSTS = POSTS
 POSTS = [p for p in ALL_POSTS if p[3] <= TODAY]
-CAT = {'kensetsu-kaisha-baikyaku': 'gyoshu', 'seizogyo-kaisha-baikyaku': 'gyoshu', 'kaigo-jigyosho-baikyaku': 'gyoshu',
+CAT = {'biyoshitsu-baikyaku': 'gyoshu', 'kaitai-kaisha-tegami': 'kihon', 'kensetsu-kaisha-baikyaku': 'gyoshu', 'seizogyo-kaisha-baikyaku': 'gyoshu', 'kaigo-jigyosho-baikyaku': 'gyoshu',
        'kaisha-baikyaku-kakaku': 'kihon', 'kaisha-baikyaku-nagare': 'kihon', 'baikyaku-junbi': 'kihon',
        'second-opinion': 'irai', 'keiyaku-kakunin': 'irai',
        'unso-kaisha-baikyaku': 'gyoshu', 'chozai-yakkyoku-baikyaku': 'gyoshu', 'it-ses-kaisha-baikyaku': 'gyoshu', 'inshokuten-baikyaku': 'gyoshu', 'shogai-fukushi-baikyaku': 'gyoshu',
@@ -373,11 +375,13 @@ BODY = {
 ''',
 }
 
-for _f in ('articles_new.py','articles_dec18a.py','articles_dec18b.py','articles_dec22a.py','articles_dec22b.py'):
+for _f in ('articles_new.py','articles_dec18a.py','articles_dec18b.py','articles_dec22a.py','articles_dec22b.py','articles_dec31.py'):
     exec(open(os.path.join(SRC,_f),encoding='utf-8').read())
 
 # 検索結果に出る題名（<title>）。ページの見出し（h1）と一覧の題名はそのままで、検索される言葉を前に置く
 SEO_TITLE = {
+ 'biyoshitsu-baikyaku': '美容室の事業譲渡・売却。保健所の承継の届出と買い手が見る5つの点',
+ 'kaitai-kaisha-tegami': 'M&amp;Aの手紙・電話が届いたら。返事の前に決めておくことと断り方',
  'kaigo-jigyosho-baikyaku': 'デイサービス・訪問介護の事業譲渡と売却。指定の手続きと買い手が見る5つの点',
  'kensetsu-kaisha-baikyaku': '建設会社の売却・事業譲渡。建設業許可の引き継ぎと買い手が見る5つの点',
  'seizogyo-kaisha-baikyaku': '製造業の会社売却・事業承継。買い手が工場で確かめる5つのこと',
@@ -404,6 +408,8 @@ SEO_TITLE = {
 }
 # 「あわせて読む」に出す記事。未公開のものは自動で飛ばし、足りない分は同じカテゴリの新しい順で補う
 REL = {
+ 'biyoshitsu-baikyaku': ['inshokuten-baikyaku', 'kabushiki-joto-jigyo-joto', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku', 'akaji-kaisha-baikyaku'],
+ 'kaitai-kaisha-tegami': ['baikyaku-junbi', 'kaisha-baikyaku-nagare', 'kaite-sagashikata', 'keiyaku-kakunin', 'kaisha-baikyaku-kakaku'],
  'kaigo-jigyosho-baikyaku': ['shogai-fukushi-baikyaku', 'kabushiki-joto-jigyo-joto', 'akaji-kaisha-baikyaku', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku'],
  'shogai-fukushi-baikyaku': ['kaigo-jigyosho-baikyaku', 'kabushiki-joto-jigyo-joto', 'chozai-yakkyoku-baikyaku', 'jugyoin-torihikisaki-tsutaekata', 'kaisha-baikyaku-kakaku'],
  'chozai-yakkyoku-baikyaku': ['kaigo-jigyosho-baikyaku', 'kabushiki-joto-jigyo-joto', 'kaisha-baikyaku-kakaku', 'kaisha-baikyaku-zeikin', 'jugyoin-torihikisaki-tsutaekata'],
