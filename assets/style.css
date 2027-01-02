@@ -197,3 +197,8 @@ footer a{color:var(--sub)}
 .cats-lead{font-size:13px;color:var(--sub);margin:32px 0 0}
 .crumb a{color:inherit}
 h2[id]{scroll-margin-top:84px}
+.basics{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.basics a{display:block;padding:12px 14px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;background:#fff}
+.basics a:hover{border-color:var(--navy);background:var(--paper)}
+.cats-lead+.posts{margin-top:12px}
+@media(max-width:640px){.basics{grid-template-columns:1fr}}
